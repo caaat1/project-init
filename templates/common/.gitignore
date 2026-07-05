@@ -1,0 +1,99 @@
+# ===== DEPENDENCIES =====
+node_modules/
+
+# ===== ENVIRONMENT VARIABLES =====
+.env
+.env.*.local
+.env.local
+
+# ===== BUILD OUTPUTS =====
+*.tsbuildinfo
+/build/
+/coverage/
+/dist/
+
+# ===== RUNTIME DATA =====
+*.pid
+*.pid.lock
+*.seed
+/pids
+
+# ===== DATABASE =====
+*.db
+*.sqlite
+*.sqlite3
+/generated/
+
+# ===== LOGS =====
+*.log
+logs
+
+# ===== COVERAGE DIRECTORY =====
+/.nyc_output
+/coverage
+
+# ===== IDE & EDITOR =====
+*.swp
+*.swo
+*~
+.idea/
+
+# ===== OS GENERATED =====
+._*
+.Spotlight-V100
+.Trashes
+
+# ===== TEMPORARY FILES =====
+-*
+*.temp
+*.tmp
+.temp/
+/tmp/
+
+# ===== CACHE DIRECTORIES =====
+.cache/
+.eslintcache
+.parcel-cache/
+
+# ===== TESTING =====
+/junit.xml
+
+# ===== MISC =====
+/.husky/_/
+sandbox/
+scratch/
+tmp/
+
+# ===== PACKAGE MANAGER SPECIFIC =====
+# npm (package-lock is intentionally not committed — house convention)
+lerna-debug.log*
+npm-debug.log*
+package-lock.json
+
+# yarn
+.pnp.*
+.yarn/build-state.yml
+.yarn/cache
+.yarn/install-state.gz
+.yarn/unplugged
+yarn-debug.log*
+yarn-error.log*
+
+# pnpm
+.pnpm-debug.log*
+.pnpm-store/
+pnpm-debug.log*
+
+# ===== DOCKER =====
+.docker/
+docker-compose.override.yml
+
+# Windows
+Desktop.ini
+Thumbs.db
+ehthumbs.db
+
+# MacOS
+.AppleDouble
+.DS_Store
+.LSOverride

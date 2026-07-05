@@ -1,0 +1,38 @@
+{
+  "author": "",
+  "description": "{{DESCRIPTION}}",
+  "license": "ISC",
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}": [
+      "prettier --write",
+      "npm run lint:fix"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "main": "dist/_index.js",
+  "name": "{{PROJECT_NAME}}",
+  "scripts": {
+    "build": "tsc",
+    "build:clean": "npm run dist:clean && npm run build",
+    "db:format": "prisma format",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "dev": "nodemon",
+    "dist:clean": "rimraf dist",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "npm run lint:base ./src -- --max-warnings 0",
+    "lint:base": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored",
+    "lint:fix": "npm run lint -- --fix",
+    "lint:fix:all": "npm run lint:base ./src -- --max-warnings 0 --fix --no-cache",
+    "lint:self": "npm run lint:base ./eslint.config.mjs \"./eslint.config/**/*.mjs\" -- --fix",
+    "start": "node dist/_index.js",
+    "type-check": "tsc --noEmit",
+    "validate": "npm run type-check && npm run lint && npm run format:check",
+    "validate:format": "npm run type-check && npm run format && npm run lint"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

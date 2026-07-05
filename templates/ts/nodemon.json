@@ -1,0 +1,15 @@
+{
+  "delay": 1000,
+  "exec": "tsx src/_index.ts",
+  "ext": "ts, json, prisma",
+  "ignore": [
+    ".env*",
+    "*.config.js",
+    "coverage/**/*",
+    "dist/**/*",
+    "logs/**/*",
+    "node_modules/**/*",
+    "prisma/migrations/"
+  ],
+  "watch": ["src/"]
+}

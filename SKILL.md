@@ -1,0 +1,61 @@
+---
+name: project-init
+description: Scaffold a new project from Konstantin's house conventions — git/npm init, dependency sets, strict tsconfig, modular ESLint flat config, Prettier, husky, cSpell, VS Code settings, CLAUDE.md. Use when starting or initializing a new project, or when the user says "new project", "scaffold a project", "project setup", or "init a repo".
+---
+
+# Project Init
+
+Scaffold a new project from prepared house-convention templates. Work through the phases in order; never skip Verify.
+
+All paths below are relative to this skill's directory. **Templates are the source of truth for house style — copy them; do not re-author equivalents from memory.**
+
+## Phase 0 — Preconditions
+
+- Confirm the target directory (default: current working directory). If it is not empty, list its contents and confirm with the user before writing anything.
+- Pick a profile from `profiles/` (currently: `ts-node-backend`). If nothing fits, say so and offer the closest profile as a base rather than improvising a full setup.
+- Read the chosen profile file completely before asking any questions — it defines what is fixed vs. what to ask.
+
+## Phase 1 — Interview
+
+Ask with AskUserQuestion, batched (max 4 per call). Ask **only** what the profile leaves open and the context doesn't already answer:
+
+1. Project name (default: directory name, kebab-case) and a one-line description.
+2. Database: Prisma + PostgreSQL, or none.
+3. HTTP server stack (express + cors + helmet + morgan) or plain Node.
+4. Git hooks (husky + lint-staged) — default yes.
+5. GitHub remote: create/link now, or local-only.
+
+Record the answers; the profile maps each to dependency sets, template picks, and script trims.
+
+## Phase 2 — Scaffold
+
+- `git init -b main`.
+- Copy template files per the profile's file map; fill `{{PROJECT_NAME}}` / `{{DESCRIPTION}}` placeholders.
+- Apply the profile's conditional edits (trim scripts, prune deps, adjust ignores) — the templates ship maximal; scaffolding subtracts.
+- Create the minimal source tree the profile specifies, including a runnable entry point.
+
+## Phase 3 — Install
+
+- Install the dependency sets the profile maps to the interview answers. Use current versions (`npm install <name>`); the profile lists names, not pins.
+- Run the profile's post-install wiring (husky init, prisma init, …).
+
+## Phase 4 — Verify
+
+This phase is the point of the whole exercise — a scaffold that hasn't been exercised is not done.
+
+- `npm run validate` must pass clean (type-check + lint + format check).
+- Run the profile's smoke entry and observe the expected output.
+- Fix and re-run until green. If a **template** is at fault (not the fill-in), fix the scaffolded copy *and* report the discrepancy to the user so the template repo gets patched — that feedback loop is how this kit improves.
+
+## Phase 5 — Commit
+
+- Initial commit: `chore: scaffold project`.
+- Create/push a remote only if the interview said so.
+- Close by listing what was set up and any follow-ups deferred (e.g. database credentials in `.env`).
+
+## House conventions (apply throughout)
+
+- Files/dirs starting with `-` are temporary: git-ignored and tsconfig-excluded.
+- `package-lock.json` is intentionally not committed.
+- Keep JSON keys and config lists sorted alphabetically unless order is load-bearing.
+- Type names use a `T_` prefix; further conventions live in the scaffolded CLAUDE.md.

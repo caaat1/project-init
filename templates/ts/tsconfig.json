@@ -1,0 +1,72 @@
+{
+  "compilerOptions": {
+    // Type Checking
+
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "exactOptionalPropertyTypes": true,
+    "noEmitOnError": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "strict": true,
+
+    // Modules
+
+    "module": "NodeNext",
+    "moduleResolution": "nodenext",
+    "noUncheckedSideEffectImports": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "resolveJsonModule": true,
+    "rootDir": "./",
+    "types": ["node"],
+    "typeRoots": ["src/types", "./node_modules/@types"],
+
+    // Emit
+
+    "declaration": true,
+    "declarationMap": true,
+    "newLine": "lf",
+    "noEmit": false,
+    "outDir": "./dist",
+    "removeComments": true,
+    "sourceMap": true,
+
+    // Interop Constraints
+
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "verbatimModuleSyntax": true,
+
+    // Language and Environment
+
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "lib": ["ES2022"],
+    "moduleDetection": "force",
+    "target": "ES2022",
+
+    // Projects
+
+    "incremental": true,
+    "tsBuildInfoFile": "./dist/.tsbuildinfo",
+
+    // Output Formatting
+
+    "noErrorTruncation": true,
+    "pretty": true,
+
+    // Completeness
+
+    "skipLibCheck": true
+  },
+  "exclude": ["node_modules", "dist", "**/-*"],
+  "include": ["src", "test"]
+}
