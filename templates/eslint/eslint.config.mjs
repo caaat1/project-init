@@ -7,7 +7,10 @@ import { browserScriptConfig } from './eslint.config/section/browserScript.mjs'
 import { ignorePatterns } from './eslint.config/section/ignorePatterns.mjs'
 import { javascriptConfig } from './eslint.config/section/javascript.mjs'
 import { scriptConfig } from './eslint.config/section/script.mjs'
-import { eslintSelfConfig, eslintSelfTypeAwareConfig } from './eslint.config/section/self.mjs'
+import {
+  eslintSelfConfig,
+  eslintSelfTypeAwareConfig,
+} from './eslint.config/section/self.mjs'
 import { srcConfig } from './eslint.config/section/src.mjs'
 import { typescriptConfig } from './eslint.config/section/typescript.mjs'
 

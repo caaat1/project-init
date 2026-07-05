@@ -47,7 +47,8 @@ const rule = {
     },
   },
   create(context) {
-    const parserServices = context.parserServices ?? context.sourceCode.parserServices
+    const parserServices =
+      context.parserServices ?? context.sourceCode.parserServices
     if (!parserServices?.program) {
       return {}
     }

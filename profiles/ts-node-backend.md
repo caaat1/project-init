@@ -6,24 +6,27 @@ Strict-TypeScript Node service (ESM, NodeNext). Entry point: `src/_index.ts`; bu
 
 Copy from `templates/`, filling `{{PROJECT_NAME}}` and `{{DESCRIPTION}}`:
 
-| Template                        | Destination          | Notes                                                       |
-| ------------------------------- | -------------------- | ----------------------------------------------------------- |
-| `common/.gitignore`             | `.gitignore`         |                                                             |
-| `common/.gitattributes`         | `.gitattributes`     |                                                             |
-| `common/.editorconfig`          | `.editorconfig`      |                                                             |
-| `common/.cspell.config.yml`     | `.cspell.config.yml` | Grow `words` as the project accumulates vocabulary          |
-| `common/CLAUDE.md`              | `CLAUDE.md`          | Fill placeholders; extend once real architecture exists     |
-| `ts/tsconfig.json`              | `tsconfig.json`      | Add path aliases beyond `@/*` only when the dirs exist      |
-| `ts/package.json`               | `package.json`       | Fill placeholders; apply conditional trims below            |
-| `ts/.prettierrc`                | `.prettierrc`        |                                                             |
-| `ts/.prettierignore`            | `.prettierignore`    |                                                             |
-| `ts/nodemon.json`               | `nodemon.json`       |                                                             |
-| `ts/.depcheckrc`                | `.depcheckrc`        |                                                             |
-| `eslint/eslint.config.mjs`      | `eslint.config.mjs`  |                                                             |
-| `eslint/eslint.config/`         | `eslint.config/`     | Then edit `profile.mjs`: reset `extraIgnores` to `[]`       |
-| `husky/pre-commit`, `pre-push`  | `.husky/`            | Only if hooks chosen; after `npx husky init`                |
-| `vscode/settings.json`          | `.vscode/settings.json` | Pick fresh `workbench.colorCustomizations` hues (they are per-project identity); drop `markdown.styles`; verify `eslint.runtime` path exists on this machine |
-| `vscode/extensions.json`        | `.vscode/extensions.json` |                                                        |
+| Template                        | Destination               | Notes                                                       |
+| ------------------------------- | ------------------------- | ----------------------------------------------------------- |
+| `common/.gitignore`             | `.gitignore`              |                                                             |
+| `common/.gitattributes`         | `.gitattributes`          |                                                             |
+| `common/.editorconfig`          | `.editorconfig`           |                                                             |
+| `common/.cspell.config.yml`     | `.cspell.config.yml`      | Grow `words` as the project accumulates vocabulary          |
+| `common/CLAUDE.md`              | `CLAUDE.md`               | Fill placeholders; extend once real architecture exists     |
+| `ts/tsconfig.json`              | `tsconfig.json`           | Add path aliases beyond `@/*` only when the dirs exist      |
+| `ts/package.json`               | `package.json`            | Fill placeholders; apply conditional trims below            |
+| `ts/.prettierrc`                | `.prettierrc`             |                                                             |
+| `ts/.prettierignore`            | `.prettierignore`         |                                                             |
+| `ts/nodemon.json`               | `nodemon.json`            |                                                             |
+| `ts/.depcheckrc`                | `.depcheckrc`             |                                                             |
+| `eslint/eslint.config.mjs`      | `eslint.config.mjs`       |                                                             |
+| `eslint/eslint.config/`         | `eslint.config/`          | Then edit `profile.mjs`: reset `extraIgnores` to `[]`       |
+| `shared/isEnvModeDev.*`         | `shared/`                 | Required by eslint env addon; app-usable via `@shared/*`    |
+| `husky/pre-commit`, `pre-push`  | `.husky/`                 | Only if hooks chosen; after `npx husky init`                |
+| `vscode/settings.json`          | `.vscode/settings.json`   | See settings note below                                     |
+| `vscode/extensions.json`        | `.vscode/extensions.json` |                                                             |
+
+Settings note: in `.vscode/settings.json`, pick fresh `workbench.colorCustomizations` hues (they are per-project identity), drop the `markdown.styles` entry, and verify the `eslint.runtime` path exists on this machine.
 
 The eslint templates carry backend-2's per-concern sections; `eslint.config/profile.mjs` is the single per-project knob (root dir, tsconfig path, alias-derived import groups, extra ignores). Do not edit `section/` files for project needs.
 
@@ -31,14 +34,16 @@ The eslint templates carry backend-2's per-concern sections; `eslint.config/prof
 
 ## Source tree
 
-```
+```text
 src/
   _index.ts     ← runnable entry; for the server stack: express app with helmet/cors/morgan wired,
                   a GET /health route, listen on PORT from env (default 3000).
                   Plain-Node variant: a main() that logs startup and exits 0.
+                  Must pass house lint as written: explicit `: void` return types on every
+                  callback (route handlers, listen), numeric literals extracted to consts.
 src/types/      ← empty dir kept for typeRoots (add .gitkeep)
 test/           ← empty dir (add .gitkeep)
-.env            ← PORT, and DATABASE_URL placeholder if Prisma chosen; never committed
+.env            ← PORT, IS_DEVELOPMENT=true, and DATABASE_URL placeholder if Prisma chosen; never committed
 ```
 
 ## Dependency sets
@@ -46,7 +51,7 @@ test/           ← empty dir (add .gitkeep)
 Names only — install current versions.
 
 **Always (dev):** `typescript` `@types/node` `tsx` `rimraf` `prettier` `dotenv` `nodemon`
-**Lint (dev, always):** `eslint` `@eslint/js` `@typescript-eslint/eslint-plugin` `@typescript-eslint/parser` `eslint-plugin-import` `eslint-plugin-promise` `eslint-plugin-security` `eslint-plugin-unicorn` `eslint-import-resolver-typescript` `globals`
+**Lint (dev, always):** `eslint` `@eslint/js` `@typescript-eslint/eslint-plugin` `@typescript-eslint/parser` `eslint-plugin-import` `eslint-plugin-promise` `eslint-plugin-security` `eslint-plugin-unicorn` `eslint-import-resolver-typescript` `find-up` `globals`
 **Hooks (dev, if husky):** `husky` `lint-staged`
 **Server stack (if chosen):** `express` `cors` `helmet` `morgan` `http-status-codes` `zod` + dev `@types/express` `@types/cors` `@types/morgan`
 **Logging (if server stack):** `pino` `pino-pretty`

@@ -21,7 +21,8 @@
     "moduleResolution": "nodenext",
     "noUncheckedSideEffectImports": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@shared/*": ["./shared/*"]
     },
     "resolveJsonModule": true,
     "rootDir": "./",
@@ -68,5 +69,5 @@
     "skipLibCheck": true
   },
   "exclude": ["node_modules", "dist", "**/-*"],
-  "include": ["src", "test"]
+  "include": ["shared", "src", "test"]
 }

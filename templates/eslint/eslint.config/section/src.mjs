@@ -129,10 +129,8 @@ export const srcConfig = {
     // eslint-plugin-security ships no types, so with ATA off the editor infers
     // `configs` as {}. Assert the shape of the one member we read (its recommended
     // ruleset) — valid at runtime, consistent with the plugin casts.
-    ...(
-      /** @type {{ recommended: { rules: import('eslint').Linter.RulesRecord } } } */ (
-        security.configs
-      )
+    .../** @type {{ recommended: { rules: import('eslint').Linter.RulesRecord } } } */ (
+      security.configs
     ).recommended.rules,
     'security/detect-possible-timing-attacks': 'error',
     // This rule is set to 'warn' by default, can be overridden by environment-specific configs

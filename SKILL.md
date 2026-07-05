@@ -38,6 +38,7 @@ Record the answers; the profile maps each to dependency sets, template picks, an
 
 - Install the dependency sets the profile maps to the interview answers. Use current versions (`npm install <name>`); the profile lists names, not pins.
 - Run the profile's post-install wiring (husky init, prisma init, …).
+- If one install or wiring step fails (network, registry, …), do **not** abandon the rest: complete every step that doesn't depend on the failed one, then list the failed step and its dependents as explicit follow-ups in the close-out.
 
 ## Phase 4 — Verify
 
