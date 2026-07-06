@@ -16,7 +16,7 @@ Then in any empty project directory, tell Claude Code: *"set up a new TS backend
 
 ## Layout
 
-```
+```text
 SKILL.md          orchestrator — phases: interview → scaffold → install → verify → commit
 profiles/         one file per project kind; currently ts-node-backend
 templates/

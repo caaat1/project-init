@@ -45,7 +45,18 @@ export const srcConfig = {
     'import/extensions': [
       'error',
       'ignorePackages',
-      { ts: 'never', js: 'always', mjs: 'always' },
+      // Source extensions (resolved-to) never appear in specifiers; runtime
+      // extensions always do. Without the mts/cts entries the rule falls back
+      // to demanding the *resolved* extension (e.g. a `.d.mts` neighbor) on
+      // `.mjs` imports.
+      {
+        cjs: 'always',
+        cts: 'never',
+        js: 'always',
+        mjs: 'always',
+        mts: 'never',
+        ts: 'never',
+      },
     ],
     'import/order': [
       'error',
