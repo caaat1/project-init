@@ -7,8 +7,14 @@ import { profile } from '../profile.mjs'
 export const ignorePatterns = {
   ignores: [
     '.eslintcache',
+    '**/&*',
+    '**/&*/**',
     '**/-*',
     '**/-*/**',
+    '**/.temp/**',
+    '**/.tmp/**',
+    '**/temp/**',
+    '**/tmp/**',
     'build/**/*',
     'dist/**/*',
     'node_modules/**/*',

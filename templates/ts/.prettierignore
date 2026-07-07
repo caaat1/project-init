@@ -1,2 +1,10 @@
+&*
+-*
+.temp/
+.tmp/
 node_modules
+sandbox/
+scratch/
+temp/
+tmp/
 tsconfig*.json
