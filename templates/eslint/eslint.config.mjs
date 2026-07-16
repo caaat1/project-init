@@ -1,48 +1,45 @@
 // @ts-check
 import { defineConfig } from 'eslint/config'
 
-import { AddonEnv } from './eslint.config/addon/env/class.mjs'
-import { baseConfig } from './eslint.config/section/base.mjs'
-import { browserScriptConfig } from './eslint.config/section/browserScript.mjs'
-import { ignorePatterns } from './eslint.config/section/ignorePatterns.mjs'
-import { javascriptConfig } from './eslint.config/section/javascript.mjs'
-import { scriptConfig } from './eslint.config/section/script.mjs'
-import {
-  eslintSelfConfig,
-  eslintSelfTypeAwareConfig,
-} from './eslint.config/section/self.mjs'
-import { srcConfig } from './eslint.config/section/src.mjs'
-import { typescriptConfig } from './eslint.config/section/typescript.mjs'
-
-const environmentAdditions = await AddonEnv.load()
+import { eslintConfigStrict } from './eslint.config/(array)/strict.mjs'
 
 /**
- * Flat ESLint config, composed from the per-concern modules in
- * `eslint.config/section/`.
+ * Flat ESLint config entry point. All composition — global ignores, base
+ * rules, and the `eslint.config/` self-linting layer (`(object)/self.mjs`)
+ * — lives in `eslint.config/(array)/strict.mjs`; this file just hands that
+ * array to `defineConfig`. There's no auto-discovery for that in flat
+ * config, so a module left unwired simply falls outside ESLint's
+ * configured scope — loudly, at the CLI: linting a target matched by zero
+ * `files` entries is a hard error, not a silent no-op.
  *
- * Two sections ship polished but intentionally disabled — each is inert until
- * lint scope broadens past `./src`, so neither is imported or listed below.
- * Enable one by importing it and adding it to the array:
+ * `eslint.relaxed.config.mjs` is the analogous entry point for
+ * `eslintConfigRelaxed` (`(array)/(strict)/relaxed.mjs`), selected via the
+ * `lint:src:relaxed` npm script rather than automatically — see
+ * `(object)/relaxation.mjs` for why that's a workflow-stage choice
+ * and which rules it loosens.
  *
- * - {@link import("./eslint.config/section/typescriptTooling.mjs").toolingTsConfig}
- *   lints TS the type program excludes (the `tsconfig/**` glob). When enabling,
- *   also remove the matching `tsconfig/**` entry from
- *   {@link import("./eslint.config/section/typescript.mjs").typescriptConfig}'s
- *   `files`, so this section owns those files and the type-aware parser stops
- *   matching them (avoids "file not included in project").
- * - {@link import("./eslint.config/section/prisma.mjs").prismaConfig}
- *   relaxes type-safety rules for the `generated/prisma/**` output; effective
- *   once `generated/` is within lint scope.
+ * ## The `lint:*` script grammar (package.json)
+ *
+ * `lint` is the base: it holds every shared invariant (cache, format,
+ * `--no-warn-ignored`, `--max-warnings 0`) but no target. `lint:src` and
+ * `lint:self` each pin `lint` to one target; every other variant derives
+ * from its target parent by exactly one appended flag: `:fix` appends
+ * `--fix`, `:no-cache` appends `--no-cache` (composable in that order, e.g.
+ * `lint:src:fix:no-cache`). npm forwards args after `--` to the end of the
+ * referenced script line, which is what lets the chain compose. `:relaxed`
+ * is the one exception — it appends `--config eslint.relaxed.config.mjs`
+ * to swap the whole config file rather than a single CLI flag, since
+ * relaxing rules means selecting a different `defineConfig` array, not
+ * toggling ESLint's own behavior.
+ *
+ * Why `:no-cache` must exist: `--cache` assumes a file's lint result
+ * depends only on that file's content. Type-aware rules break that
+ * assumption — editing file B can change violations in untouched file A,
+ * whose stale cache entry still says "clean". Incremental runs (`lint:src`,
+ * `lint:src:fix`) are the fast daily path; the `:no-cache` variants are
+ * ground truth for when the cache may be lying (after refactors, config or
+ * plugin changes). Only `lint:src` has a `:no-cache` sibling — `lint:self`'s
+ * two-file target makes cache staleness a non-issue there.
  */
-export default defineConfig([
-  ignorePatterns,
-  baseConfig,
-  srcConfig,
-  browserScriptConfig,
-  scriptConfig,
-  javascriptConfig,
-  typescriptConfig,
-  ...environmentAdditions,
-  eslintSelfConfig,
-  eslintSelfTypeAwareConfig,
-])
+
+export default defineConfig(eslintConfigStrict)

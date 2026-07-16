@@ -1,12 +1,19 @@
 // @ts-check
+import { resolve } from 'node:path'
+
 import js from '@eslint/js'
 import typescriptEslint from '@typescript-eslint/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
+import importPlugin from 'eslint-plugin-import-x'
 import globals from 'globals'
 
-// ===== SELF-LINTING CONFIG =====
+import { deriveForImportPlugin } from './forImportPlugin/derive.mjs'
+
+const jsconfigPath = resolve(import.meta.dirname, '../jsconfig.json')
+const forImportPlugin = deriveForImportPlugin(jsconfigPath)
+
 /** @type {import('eslint').Linter.Config} */
-export const eslintSelfConfig = {
+export const eslintConfigSelf = {
   files: ['eslint.config.mjs', 'eslint.config/**/*.mjs'],
   languageOptions: {
     globals: {
@@ -18,12 +25,17 @@ export const eslintSelfConfig = {
       sourceType: 'module',
     },
   },
+  // eslint-plugin-import-x's types don't structurally satisfy ESLint's Plugin
+  // interface (surfaced in-editor via ATA); valid at runtime, so assert the
+  // map shape, consistent with base.mjs's plugin casts.
+  plugins: /** @type {import('eslint').Linter.Config['plugins']} */ (
+    /** @type {unknown} */ ({
+      import: importPlugin,
+    })
+  ),
   rules: {
     ...js.configs.recommended.rules,
     curly: ['error', 'all'],
-    'import/no-absolute-path': 'off',
-    'import/no-unresolved': 'off',
-    'no-undef': 'error',
     'no-unused-vars': [
       'error',
       {
@@ -31,16 +43,22 @@ export const eslintSelfConfig = {
         varsIgnorePattern: '^_',
       },
     ],
+
+    // Import rules — shared with base.mjs, see forImportPlugin/derive.mjs.
+    // jsconfig.json has no path aliases yet, so pathGroups is currently []
+    // and the resolver settings below are unexercised — ready for whenever
+    // it gains any.
+    ...forImportPlugin.rules,
   },
+  settings: forImportPlugin.settings,
 }
 
 // Type-aware layer, scoped to eslint.config/ only (not the root eslint.config.mjs
 // entry file, whose nearest config is still the root tsconfig.json). `project` is
-// omitted in favour of projectService, matching the tooling-TS pattern in
-// typescriptTooling.mjs — projectService discovers the nearest config itself,
+// omitted in favour of projectService — it discovers the nearest config itself,
 // which for this tree is `eslint.config/jsconfig.json`.
 /** @type {import('eslint').Linter.Config} */
-export const eslintSelfTypeAwareConfig = {
+export const eslintConfigSelfTypeAware = {
   files: ['eslint.config/**/*.mjs'],
   languageOptions: {
     parser: tsParser,
@@ -61,7 +79,7 @@ export const eslintSelfTypeAwareConfig = {
   ),
   rules: {
     'no-unused-vars': 'off',
-    ...typescriptEslint.configs.recommended.rules,
+    ...(typescriptEslint.configs.recommended?.rules ?? {}),
     '@typescript-eslint/no-unused-vars': [
       'error',
       {

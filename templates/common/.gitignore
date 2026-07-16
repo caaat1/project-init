@@ -2,11 +2,11 @@
 # Keep aligned across git/tsconfig/eslint/prettier — one intent, per-tool
 # dialects. Temp names match the vscode-icons extension's temp-folder set.
 &*
+*.temp
+*.tmp
 -*
 .temp/
 .tmp/
-*.temp
-*.tmp
 sandbox/
 scratch/
 temp/
@@ -42,18 +42,18 @@ package-lock.json
 logs/
 
 # ===== TOOLING RUNTIME =====
-/.husky/_/
 .claude/settings.local.json
+/.husky/_/
 
 # ===== OS DROPPINGS =====
 # Windows
 Desktop.ini
-ehthumbs.db
 Thumbs.db
+ehthumbs.db
 # macOS
-._*
 .AppleDouble
 .DS_Store
 .LSOverride
 .Spotlight-V100
 .Trashes
+._*

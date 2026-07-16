@@ -149,8 +149,10 @@ const rule = {
   },
 }
 
-export default {
+const plugin = {
   rules: {
     'no-visibility-widening': rule,
   },
 }
+export { plugin as pluginNoVisibilityWidening }
+export default plugin

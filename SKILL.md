@@ -12,7 +12,7 @@ All paths below are relative to this skill's directory. **Templates are the sour
 ## Phase 0 — Preconditions
 
 - Confirm the target directory (default: current working directory). If it is not empty, list its contents and confirm with the user before writing anything.
-- Pick a profile from `profiles/` (currently: `ts-node-backend`). If nothing fits, say so and offer the closest profile as a base rather than improvising a full setup.
+- Pick a profile from `profiles/` (currently: `ts-node-backend`, `vsc-extension`). If nothing fits, say so and offer the closest profile as a base rather than improvising a full setup.
 - Read the chosen profile file completely before asking any questions — it defines what is fixed vs. what to ask.
 
 ## Phase 1 — Interview
@@ -58,5 +58,5 @@ This phase is the point of the whole exercise — a scaffold that hasn't been ex
 
 - Files/dirs starting with `-` are temporary: git-ignored and tsconfig-excluded.
 - `package-lock.json` is intentionally not committed.
-- Keep JSON keys and config lists sorted alphabetically unless order is load-bearing.
+- Keep JSON keys and config lists (`.gitignore`, `.prettierignore`, `tsconfig` `include`/`exclude`, cSpell `words`, etc.) in **ASCII order** — `&` < `*` < `-` < `.` < digits < uppercase < lowercase — not just "alphabetical" (case matters). Break this only when order is load-bearing (gitignore negations, ESLint cascades, `extends` chains) or within a comment-headed group whose grouping itself conveys meaning (e.g. a section header) — sort entries *within* such a group, but don't necessarily reorder the groups themselves.
 - Type names use a `T_` prefix; further conventions live in the scaffolded CLAUDE.md.

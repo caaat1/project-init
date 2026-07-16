@@ -5,7 +5,7 @@
   "lint-staged": {
     "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}": [
       "prettier --write",
-      "npm run lint:fix"
+      "npm run lint:src:fix"
     ],
     "*.{json,md,yml,yaml}": [
       "prettier --write"
@@ -13,6 +13,11 @@
   },
   "main": "dist/_index.js",
   "name": "{{PROJECT_NAME}}",
+  "overrides": {
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "build:clean": "npm run dist:clean && npm run build",
@@ -21,17 +26,19 @@
     "db:migrate": "prisma migrate dev",
     "dev": "nodemon",
     "dist:clean": "rimraf dist",
-    "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "npm run lint:base ./src -- --max-warnings 0",
-    "lint:base": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored",
-    "lint:fix": "npm run lint -- --fix",
-    "lint:fix:all": "npm run lint:base ./src -- --max-warnings 0 --fix --no-cache",
-    "lint:self": "npm run lint:base ./eslint.config.mjs \"./eslint.config/**/*.mjs\" -- --fix",
+    "format:write": "prettier --write .",
+    "lint": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored --max-warnings 0",
+    "lint:self": "npm run lint -- ./eslint.config.mjs \"./eslint.config/**/*.mjs\"",
+    "lint:self:fix": "npm run lint:self -- --fix",
+    "lint:src": "npm run lint -- ./src",
+    "lint:src:fix": "npm run lint:src -- --fix",
+    "lint:src:fix:no-cache": "npm run lint:src:fix -- --no-cache",
+    "lint:src:no-cache": "npm run lint:src -- --no-cache",
     "start": "node dist/_index.js",
     "type-check": "tsc --noEmit",
-    "validate": "npm run type-check && npm run lint && npm run format:check",
-    "validate:format": "npm run type-check && npm run format && npm run lint"
+    "validate": "npm run type-check && npm run lint:src && npm run format:check",
+    "validate:fix": "npm run type-check && npm run lint:src:fix && npm run format:write"
   },
   "type": "module",
   "version": "0.1.0"

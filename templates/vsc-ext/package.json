@@ -1,0 +1,58 @@
+{
+  "activationEvents": [],
+  "author": "",
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "{{PROJECT_NAME}}.helloWorld",
+        "title": "Hello World"
+      }
+    ]
+  },
+  "description": "{{DESCRIPTION}}",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "license": "ISC",
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}": [
+      "prettier --write",
+      "npm run lint:src:fix"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "main": "./out/extension.cjs",
+  "name": "{{PROJECT_NAME}}",
+  "overrides": {
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "compile:production": "node esbuild.js --production",
+    "dist:clean": "rimraf out",
+    "format:check": "prettier --check .",
+    "format:write": "prettier --write .",
+    "lint": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored --max-warnings 0",
+    "lint:self": "npm run lint -- ./eslint.config.mjs \"./eslint.config/**/*.mjs\"",
+    "lint:self:fix": "npm run lint:self -- --fix",
+    "lint:src": "npm run lint -- ./src",
+    "lint:src:fix": "npm run lint:src -- --fix",
+    "lint:src:fix:no-cache": "npm run lint:src:fix -- --no-cache",
+    "lint:src:no-cache": "npm run lint:src -- --no-cache",
+    "package": "vsce package",
+    "type-check": "tsc --noEmit",
+    "validate": "npm run type-check && npm run lint:src && npm run format:check",
+    "validate:fix": "npm run type-check && npm run lint:src:fix && npm run format:write",
+    "vscode:prepublish": "npm run compile:production",
+    "watch": "node esbuild.js --watch"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

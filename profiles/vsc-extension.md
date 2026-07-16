@@ -1,0 +1,100 @@
+# Profile: vsc-extension
+
+Strict-TypeScript VS Code extension, esbuild-bundled for the extension host. Entry point: `src/extension.ts`; bundle to `out/extension.cjs`. Deliberately thin first cut — enough for an extension that activates and runs one command in the Extension Development Host. Webview scaffolding is explicitly out of scope until a real prototype has shaped what it needs.
+
+## File map
+
+Copy from `templates/`, filling `{{PROJECT_NAME}}` and `{{DESCRIPTION}}`:
+
+| Template                        | Destination               | Notes                                                                 |
+| -------------------------------- | ------------------------- | --------------------------------------------------------------------- |
+| `common/.gitignore`               | `.gitignore`              | Add `/out/` and `*.vsix` (see note below)                             |
+| `common/.gitattributes`          | `.gitattributes`          |                                                                        |
+| `common/.editorconfig`           | `.editorconfig`           |                                                                        |
+| `vsc-ext/.cspell.config.yml`     | `.cspell.config.yml`      | Profile-specific, not `common/`'s — see cspell note below             |
+| `common/CLAUDE.md`               | `CLAUDE.md`               | Fill placeholders; **replace the Commands section** — it's backend-specific (nodemon/tsx), not actually profile-agnostic despite living under `common/` |
+| `vsc-ext/tsconfig.json`          | `tsconfig.json`           |                                                                        |
+| `vsc-ext/package.json`           | `package.json`            | Fill placeholders; apply conditional trims below                     |
+| `ts/.prettierrc`                 | `.prettierrc`             | Reused verbatim from the backend profile                             |
+| `ts/.prettierignore`             | `.prettierignore`         | Reused verbatim from the backend profile                             |
+| `ts/.depcheckrc`                 | `.depcheckrc`             | Reused verbatim from the backend profile                             |
+| `vsc-ext/esbuild.js`             | `esbuild.js`              | Bundler entry; `node esbuild.js [--watch] [--production]`             |
+| `vsc-ext/.vscodeignore`          | `.vscodeignore`           | VSIX packaging exclude-list — no equivalent in the backend profile     |
+| `eslint/eslint.config.mjs`       | `eslint.config.mjs`       | Reused verbatim from the backend profile                              |
+| `eslint/eslint.config/`          | `eslint.config/`          | Shared core — then one required edit, see eslint note below           |
+| `husky/pre-commit`, `pre-push`   | `.husky/`                 | Only if hooks chosen; after `npx husky init`                          |
+| `vsc-ext/vscode/launch.json`     | `.vscode/launch.json`     | "Run Extension" config; F5 launches the Extension Development Host    |
+| `vsc-ext/vscode/tasks.json`      | `.vscode/tasks.json`      | Background `watch` task with an inline esbuild problem matcher (no dependency on the `connor4312.esbuild-problem-matchers` extension) |
+| `vscode/settings.json`           | `.vscode/settings.json`   | Same settings note as the backend profile (fresh `workbench.colorCustomizations` hues, drop `markdown.styles`) |
+| `vscode/extensions.json`         | `.vscode/extensions.json` |                                                                        |
+
+Gitignore note: append `/out/` (esbuild output, parallels the backend profile's `/dist/`) and `*.vsix` (packaged output of `vsce package`) to the copied `common/.gitignore`.
+
+Cspell note: this profile has its **own** `.cspell.config.yml` rather than reusing `common/`'s. Audited against what this profile's scaffold actually renders (2026-07-16): `ehthumbs`/`eslintcache`/`nodenext` are the shared base (same words `common/`'s carries, for the same reason — they occur in every profile's `.gitignore`/`tsconfig`-family files); `depcheckrc`/`esbuild` are specific to this profile (`.vscodeignore`'s own contents name both files it excludes; `esbuild` also appears in `package.json`, `esbuild.js`, `CLAUDE.md`). None of the backend profile's words apply here (no `dotenv`, no database, no `Caaat`/`Konstantin`/etc. — those turned out to be stale everywhere, see `common/.cspell.config.yml`'s own prune). As with the backend profile: grow `words` further only once something's actually flagged, don't pre-add guesses.
+
+Eslint note: `eslint/eslint.config/` is the same shared core `ts-node-backend` uses — copy it unmodified, **except** one required addition to `(object)/base.mjs`: `'vscode'` isn't a real installed package (only its ambient types exist via `@types/vscode`), so `import/no-unresolved` can never resolve it. Add it as a core module in `base.mjs`'s `settings` block:
+
+```js
+settings: {
+  ...forImportPlugin.settings,
+  'import-x/core-modules': ['vscode'],
+},
+```
+
+(Key is `import-x/core-modules`, not `import/core-modules` — the plugin's rules hardcode the `-x` prefix regardless of the local name it's registered under in `plugins`.) This profile has no backend-only `(object)/` additions the way `ts-node-backend` does (no `javascript.mjs`/`script.mjs`/`browserScript.mjs`/`prisma.mjs` — none apply to a single-entry-point extension).
+
+There is no more standalone per-project knob file (no `profile.mjs`) — `base.mjs` itself is where a profile's own settings tweaks go, as above. There is also no `.env`/`shared/isEnvModeDev.*` requirement anymore — the old AddonEnv eslint mechanism this profile previously needed purely to satisfy the linter is gone entirely in the current core.
+
+## Deliberate divergences from `ts-node-backend`
+
+- **`"type": "module"` is required, not omitted.** `verbatimModuleSyntax` + `module: NodeNext` forbid `import`/`export` in a file TypeScript treats as CommonJS — and without `"type": "module"`, `.ts` files default to CommonJS. (An earlier draft of this profile tried leaving `"type"` unset to keep the extension host happy with a CommonJS `main`; that doesn't actually type-check. Verified by running `tsc --noEmit` against it, not just reasoned about.) The runtime concern is solved differently: `esbuild.js` outputs `out/extension.cjs`, and `package.json`'s `main` points there. The `.cjs` extension forces CommonJS interpretation at the file level regardless of the package's own `"type"` — so `tsc` sees ESM source (satisfying `verbatimModuleSyntax`) while the extension host still gets a CommonJS entry. `esbuild.js` itself must use `import` (not `require`) for the same reason — it's a plain `.js` file in a `"type": "module"` package.
+- **`tsconfig.json` has `"noEmit": true`, no `declaration`/`declarationMap`, no `@shared/*` path alias.** `tsc` here is a type-checker only (`npm run type-check`); `esbuild.js` does the only real emit. Nothing outside this repo ever imports its build output as a library, so declaration output is pointless. There's no `@shared/*` alias because there's no `shared/` directory at all in this profile (see eslint note above).
+- **No `emitDecoratorMetadata`/`experimentalDecorators`.** Carried in the backend profile for potential DI/ORM use; nothing in a minimal extension needs decorators, so they're trimmed rather than carried out of habit.
+- **New file categories with no backend-profile equivalent:** `.vscodeignore` (VSIX packaging), `.vscode/launch.json` + `.vscode/tasks.json` (F5 debug/watch wiring) — the backend profile never needed a way to "launch a second window to test itself."
+
+## Source tree
+
+```text
+src/
+  extension.ts  ← exports `activate(context: vscode.ExtensionContext): void` and
+                  `deactivate(): void {}`. Registers one command
+                  ({{PROJECT_NAME}}.helloWorld, matching package.json's
+                  contributes.commands) whose handler is itself explicitly
+                  typed `(): void =>` — house lint requires explicit return
+                  types everywhere, including inline callbacks. Calls
+                  vscode.window.showInformationMessage(...) — the whole point
+                  is a visible, manually-confirmable smoke signal in the
+                  Extension Development Host, not real functionality yet.
+src/types/      ← empty dir kept for typeRoots (add .gitkeep)
+test/           ← empty dir, deferred (see Conditional trims — no test runner wired yet)
+```
+
+## Dependency sets
+
+Names only — install current versions.
+
+**Always (dev):** `typescript` `@types/node` `@types/vscode` `esbuild` `rimraf` `prettier`
+**Packaging (dev, always):** `@vscode/vsce`
+**Lint (dev, always):** `eslint` `@eslint/js` `@typescript-eslint/eslint-plugin` `@typescript-eslint/parser` `eslint-plugin-import-x` `eslint-plugin-promise` `eslint-plugin-security` `eslint-plugin-unicorn` `eslint-import-resolver-typescript` `find-up` `globals` — nice-to-have, matches editor hover info even with ATA off: `@types/eslint-plugin-promise` `@types/eslint-plugin-security`
+**Hooks (dev, if husky):** `husky` `lint-staged`
+**Testing (dev, only once test framework is actually wired — see Conditional trims):** `@vscode/test-electron` `mocha` `@types/mocha`
+
+No `dotenv` here — nothing in this profile reads `.env` (see eslint note above); if the extension later grows a real runtime env-var need, add it then.
+
+Install the lint set with **no version pin** (bare `npm install <name>`) — `eslint-plugin-import` (the un-forked package, still occasionally pulled in transitively) caps its peer range below `eslint-plugin-unicorn`'s current floor, which is why `eslint-plugin-import-x` replaces it above and `package.json`'s `overrides` block forces any transitive `eslint-plugin-import` to accept whatever `eslint` is installed. Confirmed working together as of 2026-07-16; if a future install hits a fresh `ERESOLVE`, that's this same class of conflict recurring with a newer version bump.
+
+Confirm `engines.vscode` in `package.json` against the actually-installed VS Code (`code --version`) rather than trusting a stale placeholder.
+
+## Conditional trims
+
+- **No husky:** delete the `lint-staged` block from package.json; skip `.husky/`.
+- **Husky:** `npx husky init` (adds the `prepare` script), then overwrite `.husky/pre-commit` and copy `.husky/pre-push` from templates.
+- **Testing deferred (default for a first prototype):** no `test/suite/`, no `@vscode/test-electron`/`mocha` install, no `test` script, no "Extension Tests" `launch.json` entry. Revisit once the extension does something worth regression-testing.
+- **Testing wired:** add `test/runTest.ts` (test-electron bootstrap) + `test/suite/**`, a `test` script, the `@vscode/test-electron`/`mocha`/`@types/mocha` install, and a second `launch.json` configuration ("Extension Tests").
+
+## Verify
+
+1. `npm run validate` — clean (`type-check` + `lint:src` + `format:check`).
+2. `npm run lint:self` — clean (`eslint.config.mjs` + `eslint.config/` itself).
+3. `npm run compile` — emits `out/extension.cjs` with no esbuild errors.
+4. **Manual smoke test — cannot be automated by the agent.** The Extension Development Host is an interactive GUI session; ask the user to press F5 (or run the "Run Extension" launch config), then trigger the contributed command from the Command Palette and confirm the information message appears. Do not report this step as verified without the user's own confirmation.

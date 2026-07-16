@@ -69,14 +69,14 @@
     "skipLibCheck": true
   },
   "exclude": [
-    "node_modules",
-    "dist",
     "**/&*",
     "**/-*",
     "**/.temp",
     "**/.tmp",
     "**/temp",
-    "**/tmp"
+    "**/tmp",
+    "dist",
+    "node_modules"
   ],
   "include": ["shared", "src", "test"]
 }

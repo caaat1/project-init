@@ -1,3 +1,4 @@
+---
 dictionaries: []
 dictionaryDefinitions: []
 ignorePaths: []
@@ -5,14 +6,7 @@ ignoreWords: []
 import: []
 version: '0.2'
 words:
-  - Caaat
-  - dbname
-  - dotenv
   - ehthumbs
   - eslintcache
-  - Konstantin
   - nodenext
-  - noopener
-  - noreferrer
-  - pids
-  - subfolders
+  - unwired

@@ -1,13 +1,5 @@
 {
-  // Stable nvm-for-Windows symlink (NVM_SYMLINK) — always resolves to the active
-  // Node, so this survives `nvm install`/`uninstall`/`use` and stays in sync with
-  // the terminal's Node instead of pinning a version folder that can disappear.
-  "eslint.runtime": "C:\\nvm4w\\nodejs\\node.exe",
   "markdown.styles": [".vscode/window-title.css"],
-  // eslint ships its own first-party types; ATA's stale @types/eslint overlay
-  // conflicts with @eslint/core and produces editor-only errors on plugins.
-  // Disabled = editor matches the authoritative CLI tsc.
-  "js/ts.tsserver.automaticTypeAcquisition.enabled": false,
   "workbench.colorCustomizations": {
     "editorGroupHeader.border": "#1a1a1aff", // Line below header
     "editorGroupHeader.noTabsBackground": "#1a1a1aff", // When tabs are hidden ("workbench.editor.showTabs": "single")

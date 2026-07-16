@@ -138,8 +138,10 @@ const rule = {
   },
 }
 
-export default {
+const plugin = {
   rules: {
     'require-override-for-abstract': rule,
   },
 }
+export { plugin as pluginRequireOverrideForAbstract }
+export default plugin
