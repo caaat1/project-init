@@ -8,7 +8,7 @@ Copy from `templates/`, filling `{{PROJECT_NAME}}` and `{{DESCRIPTION}}`:
 
 | Template                        | Destination               | Notes                                                                 |
 | -------------------------------- | ------------------------- | --------------------------------------------------------------------- |
-| `common/.gitignore`               | `.gitignore`              | Add `/out/` and `*.vsix` (see note below)                             |
+| `common/.gitignore`               | `.gitignore`              | `/out/`, `/dist/`, and `*.vsix` are already generic entries — nothing to add (see note below) |
 | `common/.gitattributes`          | `.gitattributes`          |                                                                        |
 | `common/.editorconfig`           | `.editorconfig`           |                                                                        |
 | `vsc-ext/.cspell.config.yml`     | `.cspell.config.yml`      | Profile-specific, not `common/`'s — see cspell note below             |
@@ -19,16 +19,16 @@ Copy from `templates/`, filling `{{PROJECT_NAME}}` and `{{DESCRIPTION}}`:
 | `ts/.prettierignore`             | `.prettierignore`         | Reused verbatim from the backend profile                             |
 | `ts/.depcheckrc`                 | `.depcheckrc`             | Reused verbatim from the backend profile                             |
 | `vsc-ext/esbuild.js`             | `esbuild.js`              | Bundler entry; `node esbuild.js [--watch] [--production]`             |
-| `vsc-ext/.vscodeignore`          | `.vscodeignore`           | VSIX packaging exclude-list — no equivalent in the backend profile     |
+| `vsc-ext/.vscodeignore`          | `.vscodeignore`           | VSIX packaging exclude-list, incl. `dist/**` — no equivalent in the backend profile |
 | `eslint/eslint.config.mjs`       | `eslint.config.mjs`       | Reused verbatim from the backend profile                              |
 | `eslint/eslint.config/`          | `eslint.config/`          | Shared core — then one required edit, see eslint note below           |
 | `husky/pre-commit`, `pre-push`   | `.husky/`                 | Only if hooks chosen; after `npx husky init`                          |
-| `vsc-ext/vscode/launch.json`     | `.vscode/launch.json`     | "Run Extension" config; F5 launches the Extension Development Host    |
+| `vsc-ext/vscode/launch.json`     | `.vscode/launch.json`     | "Run Extension" config; F5 launches the Extension Development Host; also disables Konstantin's locally-broken `codeium.codeium` install so it stops spamming the Debug Console — a personal-machine workaround, not a house rule; drop the arg if it no longer applies |
 | `vsc-ext/vscode/tasks.json`      | `.vscode/tasks.json`      | Background `watch` task with an inline esbuild problem matcher (no dependency on the `connor4312.esbuild-problem-matchers` extension) |
 | `vscode/settings.json`           | `.vscode/settings.json`   | Same settings note as the backend profile (fresh `workbench.colorCustomizations` hues, drop `markdown.styles`) |
 | `vscode/extensions.json`         | `.vscode/extensions.json` |                                                                        |
 
-Gitignore note: append `/out/` (esbuild output, parallels the backend profile's `/dist/`) and `*.vsix` (packaged output of `vsce package`) to the copied `common/.gitignore`.
+Output-folder note: `out/` holds transpiled/bundled JS (`esbuild.js`'s output — parallels the backend profile's `/dist/`); `dist/vsix/` holds packaged `.vsix` distributables (`vsce package --out dist/vsix/`'s output) — same split as the `lock-all-groups` extension project. `common/.gitignore`'s `/out/`, `/dist/`, and `*.vsix` entries already cover both without any per-profile edit (the `*.vsix` pattern matches regardless of which directory it's in, so `/dist/` doesn't need a more specific `/dist/vsix/` entry).
 
 Cspell note: this profile has its **own** `.cspell.config.yml` rather than reusing `common/`'s. Audited against what this profile's scaffold actually renders (2026-07-16): `ehthumbs`/`eslintcache`/`nodenext` are the shared base (same words `common/`'s carries, for the same reason — they occur in every profile's `.gitignore`/`tsconfig`-family files); `depcheckrc`/`esbuild` are specific to this profile (`.vscodeignore`'s own contents name both files it excludes; `esbuild` also appears in `package.json`, `esbuild.js`, `CLAUDE.md`). None of the backend profile's words apply here (no `dotenv`, no database, no `Caaat`/`Konstantin`/etc. — those turned out to be stale everywhere, see `common/.cspell.config.yml`'s own prune). As with the backend profile: grow `words` further only once something's actually flagged, don't pre-add guesses.
 
@@ -49,6 +49,7 @@ There is no more standalone per-project knob file (no `profile.mjs`) — `base.m
 
 - **`"type": "module"` is required, not omitted.** `verbatimModuleSyntax` + `module: NodeNext` forbid `import`/`export` in a file TypeScript treats as CommonJS — and without `"type": "module"`, `.ts` files default to CommonJS. (An earlier draft of this profile tried leaving `"type"` unset to keep the extension host happy with a CommonJS `main`; that doesn't actually type-check. Verified by running `tsc --noEmit` against it, not just reasoned about.) The runtime concern is solved differently: `esbuild.js` outputs `out/extension.cjs`, and `package.json`'s `main` points there. The `.cjs` extension forces CommonJS interpretation at the file level regardless of the package's own `"type"` — so `tsc` sees ESM source (satisfying `verbatimModuleSyntax`) while the extension host still gets a CommonJS entry. `esbuild.js` itself must use `import` (not `require`) for the same reason — it's a plain `.js` file in a `"type": "module"` package.
 - **`tsconfig.json` has `"noEmit": true`, no `declaration`/`declarationMap`, no `@shared/*` path alias.** `tsc` here is a type-checker only (`npm run type-check`); `esbuild.js` does the only real emit. Nothing outside this repo ever imports its build output as a library, so declaration output is pointless. There's no `@shared/*` alias because there's no `shared/` directory at all in this profile (see eslint note above).
+- **`isolatedModules: true`, which the backend profile doesn't set.** Matters more here specifically because `tsc` never emits — `esbuild` transpiles file-by-file with no cross-file type information, so it can't safely handle constructs that need whole-program knowledge (e.g. `const enum`). `isolatedModules` makes `tsc` flag those at type-check time instead of esbuild silently mishandling them at build time. `verbatimModuleSyntax` already covers the import/export half of this; `isolatedModules` covers the rest.
 - **No `emitDecoratorMetadata`/`experimentalDecorators`.** Carried in the backend profile for potential DI/ORM use; nothing in a minimal extension needs decorators, so they're trimmed rather than carried out of habit.
 - **New file categories with no backend-profile equivalent:** `.vscodeignore` (VSIX packaging), `.vscode/launch.json` + `.vscode/tasks.json` (F5 debug/watch wiring) — the backend profile never needed a way to "launch a second window to test itself."
 
