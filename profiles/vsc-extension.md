@@ -49,7 +49,7 @@ settings: {
 },
 ```
 
-(Key is `import-x/core-modules`, not `import/core-modules` — the plugin's rules hardcode the `-x` prefix regardless of the local name it's registered under in `plugins`.) This profile has no backend-only `(object)/` additions the way `ts-node-backend` does (no `javascript.mjs`/`script.mjs`/`browserScript.mjs`/`prisma.mjs` — none apply to a single-entry-point extension).
+(Key is `import-x/core-modules`, not `import/core-modules` — the plugin's rules hardcode the `-x` prefix regardless of the local name it's registered under in `plugins`.) This profile carries no backend-only `(object)/` additions by default (no `javascript.mjs`/`script.mjs`/`prisma.mjs` — none apply to a single-entry-point extension with no webview yet) — but see "Webview scaffolding" under Conditional trims below once one exists; that's no longer hypothetical, it's exactly what happened on this profile's first real project.
 
 There is no more standalone per-project knob file (no `profile.mjs`) — `base.mjs` itself is where a profile's own settings tweaks go, as above. There is also no `.env`/`shared/isEnvModeDev.*` requirement anymore — the old AddonEnv eslint mechanism this profile previously needed purely to satisfy the linter is gone entirely in the current core.
 
@@ -100,6 +100,12 @@ Confirm `engines.vscode` in `package.json` against the actually-installed VS Cod
 - **Husky:** `npx husky init` (adds the `prepare` script), then overwrite `.husky/pre-commit` and copy `.husky/pre-push` from templates.
 - **Testing deferred (default for a first prototype):** no `test/suite/`, no `@vscode/test-electron`/`mocha` install, no `test` script, no "Extension Tests" `launch.json` entry. Revisit once the extension does something worth regression-testing.
 - **Testing wired:** add `test/runTest.ts` (test-electron bootstrap) + `test/suite/**`, a `test` script, the `@vscode/test-electron`/`mocha`/`@types/mocha` install, and a second `launch.json` configuration ("Extension Tests").
+- **Webview added (no webview by default — this profile's first cut is scriptless):** once a webview needs real client-side script, don't inline it as a JS-in-a-TS-template-string — write it as genuine `.js` file(s) under `media/`, reference via `<script nonce="${nonce}" src="${scriptSrc}">`, and:
+  - Set `localResourceRoots: [Uri.joinPath(context.extensionUri, 'media')]` in the panel's `WebviewOptions` — without it, `webview.asWebviewUri(...)`-resolved local files won't load.
+  - Compute `scriptSrc` via `webview.asWebviewUri(Uri.joinPath(context.extensionUri, 'media', '<file>.js')).toString()`; the CSP's existing `script-src 'nonce-${nonce}'` already covers `<script src>` elements bearing that nonce, same as inline ones — no CSP change needed, just add the nonce attribute to the tag.
+  - Any per-render data the script needs (e.g. a mode value) goes on a `data-*` attribute in the rendered HTML, read by the static script at runtime (`element.dataset.foo`) — not spliced into the script text server-side. Keeps the `.js` file genuinely static and lintable.
+  - Copy `vsc-ext/eslint.config/(object)/webviewScript.mjs` into `eslint.config/(object)/` and wire `eslintConfigWebviewScript` into `(array)/strict.mjs` (same pattern as the backend profile's own extras) — webview scripts run in a real browser context (`globals.browser`, plus `acquireVsCodeApi: 'readonly'`, which isn't a standard global), not Node, and this profile has no other section that would cover `media/**/*.js` otherwise.
+  - Add `lint:media`/`lint:media:fix` scripts (mirroring `lint:src`'s pattern, targeting `./media`), fold `lint:media` into `validate` and `lint:media:fix` into `validate:fix`, and add `npm run lint:media:fix` alongside `lint:src:fix` in the `lint-staged` `*.{js,...}` step.
 
 ## Verify
 
