@@ -19,7 +19,7 @@ Copy from `templates/`, filling `{{PROJECT_NAME}}` and `{{DESCRIPTION}}`:
 | `ts/.prettierignore`             | `.prettierignore`         | Reused verbatim from the backend profile                             |
 | `ts/.depcheckrc`                 | `.depcheckrc`             | Reused verbatim from the backend profile                             |
 | `vsc-ext/esbuild.js`             | `esbuild.js`              | Bundler entry; `node esbuild.js [--watch] [--production]`             |
-| `vsc-ext/.vscodeignore`          | `.vscodeignore`           | VSIX packaging exclude-list, incl. `dist/**` — no equivalent in the backend profile |
+| `vsc-ext/.vscodeignore`          | `.vscodeignore`           | VSIX packaging exclude-list, incl. `dist/**`, `test/**`, and `out/**/*.tsbuildinfo` — no equivalent in the backend profile |
 | `eslint/eslint.config.mjs`       | `eslint.config.mjs`       | Reused verbatim from the backend profile                              |
 | `eslint/eslint.config/`          | `eslint.config/`          | Shared core — then one required edit, see eslint note below           |
 | `husky/pre-commit`, `pre-push`   | `.husky/`                 | Only if hooks chosen; after `npx husky init`                          |
@@ -28,7 +28,11 @@ Copy from `templates/`, filling `{{PROJECT_NAME}}` and `{{DESCRIPTION}}`:
 | `vscode/settings.json`           | `.vscode/settings.json`   | Same settings note as the backend profile (fresh `workbench.colorCustomizations` hues, drop `markdown.styles`) |
 | `vscode/extensions.json`         | `.vscode/extensions.json` |                                                                        |
 
+Packaged-contents note: confirmed by actually running `vsce package` and inspecting its file listing (2026-07-16) — the original `.vscodeignore` shipped `out/.tsbuildinfo` (tsc's incremental-build cache, unrelated to runtime, and the single largest file in the package for a project this small) and `test/.gitkeep` (a placeholder for a directory the "Testing deferred" trim means doesn't have anything in it yet). `out/**/*.d.ts` was also dead weight in the other direction — excluding a file type this profile's `declaration: false` never emits in the first place. Don't trust the exclude list is complete just because `vsce package` exits zero; read its own "Files included in the VSIX" listing.
+
 Output-folder note: `out/` holds transpiled/bundled JS (`esbuild.js`'s output — parallels the backend profile's `/dist/`); `dist/vsix/` holds packaged `.vsix` distributables (`vsce package --out dist/vsix/`'s output) — same split as the `lock-all-groups` extension project. `common/.gitignore`'s `/out/`, `/dist/`, and `*.vsix` entries already cover both without any per-profile edit (the `*.vsix` pattern matches regardless of which directory it's in, so `/dist/` doesn't need a more specific `/dist/vsix/` entry).
+
+Version-bump note: use `npm run package:bump` (`npm version patch --no-git-tag-version && npm run package`), not bare `npm run package`, for every test install during active iteration — a real-install test cycle reinstalls over whatever's already there, and without a version bump VS Code's Extensions view shows the same version number regardless of whether the new build actually landed, which is exactly the kind of thing that's easy to misread when tired. `--no-git-tag-version` keeps this a pure `package.json` edit — no commit, no tag — since this isn't a release, just a disposable test build. Bare `npm run package` still exists for whenever a real release is being cut and the version bump should be a deliberate, reviewed choice (`npm version major`/`minor`/`patch` on its own, not folded into packaging).
 
 Dev Host config note (learned the hard way, 2026-07-16): if the project folder is *already open* in another VS Code window (the normal case while actively developing the extension — editing it in one window, pressing F5 to test it), VS Code's single-instance reuse logic can prevent the Extension Development Host from ever properly attaching that folder as its workspace — confirmed via `vscode.workspace.workspaceFolders` coming back `undefined` and `getConfiguration(...).inspect(...)` showing no `workspaceFolderValue` at all. A `--user-data-dir` + `--new-window` workaround was tried and did get a real second window with the folder attached via a raw CLI test, but was never confirmed to work through the actual F5/debug-launch flow before being abandoned as not worth the fight.
 
@@ -88,7 +92,7 @@ No `dotenv` here — nothing in this profile reads `.env` (see eslint note above
 
 Install the lint set with **no version pin** (bare `npm install <name>`) — `eslint-plugin-import` (the un-forked package, still occasionally pulled in transitively) caps its peer range below `eslint-plugin-unicorn`'s current floor, which is why `eslint-plugin-import-x` replaces it above and `package.json`'s `overrides` block forces any transitive `eslint-plugin-import` to accept whatever `eslint` is installed. Confirmed working together as of 2026-07-16; if a future install hits a fresh `ERESOLVE`, that's this same class of conflict recurring with a newer version bump.
 
-Confirm `engines.vscode` in `package.json` against the actually-installed VS Code (`code --version`) rather than trusting a stale placeholder.
+Confirm `engines.vscode` in `package.json` against the actually-installed VS Code (`code --version`) rather than trusting a stale placeholder — don't defer this to Verify. `vsce package` hard-fails on it (not a warning): `ERROR  @types/vscode ^X greater than engines.vscode ^Y. Either upgrade engines.vscode or use an older @types/vscode version`, since `engines.vscode` can never be lower than the installed `@types/vscode` version. Confirmed by hitting this for real (2026-07-16) — the placeholder had been left at `^1.90.0` from scaffold time while `@types/vscode` (installed with no version pin) had drifted to `^1.125.0`.
 
 ## Conditional trims
 
@@ -102,4 +106,5 @@ Confirm `engines.vscode` in `package.json` against the actually-installed VS Cod
 1. `npm run validate` — clean (`type-check` + `lint:src` + `format:check`).
 2. `npm run lint:self` — clean (`eslint.config.mjs` + `eslint.config/` itself).
 3. `npm run compile` — emits `out/extension.cjs` with no esbuild errors.
-4. **Manual smoke test — cannot be automated by the agent.** The Extension Development Host is an interactive GUI session; ask the user to press F5 (or run the "Run Extension" launch config), then trigger the contributed command from the Command Palette and confirm the information message appears. Do not report this step as verified without the user's own confirmation.
+4. `npm run package` (create `dist/vsix/` first if it doesn't exist yet — `vsce` doesn't create nested output dirs itself) — confirm it exits zero and read its own "Files included in the VSIX" listing rather than trusting a clean exit alone (see the packaged-contents note above for what that listing has already caught here).
+5. **Manual smoke test — cannot be automated by the agent.** The Extension Development Host is an interactive GUI session; ask the user to press F5 (or run the "Run Extension" launch config), then trigger the contributed command from the Command Palette and confirm the information message appears. Do not report this step as verified without the user's own confirmation.

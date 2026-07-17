@@ -47,6 +47,7 @@
     "lint:src:no-cache": "npm run lint:src -- --no-cache",
     "out:clean": "rimraf out",
     "package": "vsce package --out dist/vsix/",
+    "package:bump": "npm version patch --no-git-tag-version && npm run package",
     "type-check": "tsc --noEmit",
     "validate": "npm run type-check && npm run lint:src && npm run format:check",
     "validate:fix": "npm run type-check && npm run lint:src:fix && npm run format:write",
