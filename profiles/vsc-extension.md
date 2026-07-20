@@ -30,6 +30,10 @@ Copy from `templates/`, filling `{{PROJECT_NAME}}` and `{{DESCRIPTION}}`:
 
 Packaged-contents note: confirmed by actually running `vsce package` and inspecting its file listing (2026-07-16) — the original `.vscodeignore` shipped `out/.tsbuildinfo` (tsc's incremental-build cache, unrelated to runtime, and the single largest file in the package for a project this small) and `test/.gitkeep` (a placeholder for a directory the "Testing deferred" trim means doesn't have anything in it yet). `out/**/*.d.ts` was also dead weight in the other direction — excluding a file type this profile's `declaration: false` never emits in the first place. Don't trust the exclude list is complete just because `vsce package` exits zero; read its own "Files included in the VSIX" listing.
 
+`-*` gap, found and fixed (2026-07-20): `.gitignore` and `tsconfig.json`'s `exclude` both carry the house `-`-prefix scratch convention, but `.vscodeignore` never did — confirmed by actually shipping a `-registry-probe/` scratch folder into a real VSIX and reading its file listing. `vsce` does not fall back to `.gitignore` once `.vscodeignore` exists; each ignore file is independent, so the convention needs restating in every one of them, not just git/tsc. Added `-*/**` to the template (ASCII order: right after `*.vsix`, before `.cspell.config.yml`).
+
+`types/` moved out of `src/`, decided 2026-07-20: a `src/types/` typeRoots dir kept visually breaking `src/`'s "these are all real script folders" scan for Konstantin — it's a service/config directory (same category as `.vscode/`, `eslint.config/`, etc.), not executable code, so it doesn't belong nested one level inside the folder that's supposed to mean "importable modules live here." Moved to a root-level `types/` sibling instead. Three things all had to move together, or the typeRoots dir silently stops being picked up: `tsconfig.json`'s `typeRoots` (`"src/types"` → `"types"`) and `include` (add `"types"`, ASCII slot after `"test"`), plus `.vscodeignore` (add `types/**`, ASCII slot after `tsconfig.json` — otherwise the placeholder `.gitkeep` ships uselessly into the VSIX, confirmed by reading a real package's file listing same as the `-*` fix above).
+
 Output-folder note: `out/` holds transpiled/bundled JS (`esbuild.js`'s output — parallels the backend profile's `/dist/`); `dist/vsix/` holds packaged `.vsix` distributables (`vsce package --out dist/vsix/`'s output) — same split as the `lock-all-groups` extension project. `common/.gitignore`'s `/out/`, `/dist/`, and `*.vsix` entries already cover both without any per-profile edit (the `*.vsix` pattern matches regardless of which directory it's in, so `/dist/` doesn't need a more specific `/dist/vsix/` entry).
 
 Version-bump note: use `npm run package:bump` (`npm version patch --no-git-tag-version && npm run package`), not bare `npm run package`, for every test install during active iteration — a real-install test cycle reinstalls over whatever's already there, and without a version bump VS Code's Extensions view shows the same version number regardless of whether the new build actually landed, which is exactly the kind of thing that's easy to misread when tired. `--no-git-tag-version` keeps this a pure `package.json` edit — no commit, no tag — since this isn't a release, just a disposable test build. Bare `npm run package` still exists for whenever a real release is being cut and the version bump should be a deliberate, reviewed choice (`npm version major`/`minor`/`patch` on its own, not folded into packaging).
@@ -74,7 +78,12 @@ src/
                   vscode.window.showInformationMessage(...) — the whole point
                   is a visible, manually-confirmable smoke signal in the
                   Extension Development Host, not real functionality yet.
-src/types/      ← empty dir kept for typeRoots (add .gitkeep)
+types/          ← empty dir kept for typeRoots (add .gitkeep) — sibling to
+                  src/, NOT nested inside it (2026-07-20: moved out after
+                  it kept visually breaking src/'s "these are all real,
+                  importable script folders" scan — types/ isn't a script
+                  folder, it's a service/config directory like the others
+                  living at project root)
 test/           ← empty dir, deferred (see Conditional trims — no test runner wired yet)
 ```
 
