@@ -5,13 +5,14 @@
   "lint-staged": {
     "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}": [
       "prettier --write",
-      "npm run lint:src:fix"
+      "npm run lint:src:fix",
+      "npm run lint:test:fix"
     ],
     "*.{json,md,yml,yaml}": [
       "prettier --write"
     ]
   },
-  "main": "dist/_index.js",
+  "main": "dist/src/_index.js",
   "name": "{{PROJECT_NAME}}",
   "overrides": {
     "eslint-plugin-import": {
@@ -35,10 +36,19 @@
     "lint:src:fix": "npm run lint:src -- --fix",
     "lint:src:fix:no-cache": "npm run lint:src:fix -- --no-cache",
     "lint:src:no-cache": "npm run lint:src -- --no-cache",
-    "start": "node dist/_index.js",
+    "lint:test": "npm run lint -- ./test",
+    "lint:test:fix": "npm run lint:test -- --fix",
+    "start": "node dist/src/_index.js",
+    "test": "npm run test:unit",
+    "test:unit": "node --import ./test/setup/register.mjs --test \"test/unit/**/*.test.ts\"",
     "type-check": "tsc --noEmit",
-    "validate": "npm run type-check && npm run lint:src && npm run format:check",
-    "validate:fix": "npm run type-check && npm run lint:src:fix && npm run format:write"
+    "type-check:test": "tsc --noEmit -p test/tsconfig.json",
+    "validate": "npm run validate:static && npm run test",
+    "validate:fix": "npm run validate:static:fix && npm run test",
+    "validate:lint": "npm run lint:src && npm run lint:test",
+    "validate:lint:fix": "npm run lint:src:fix && npm run lint:test:fix",
+    "validate:static": "npm run type-check && npm run type-check:test && npm run validate:lint && npm run format:check",
+    "validate:static:fix": "npm run type-check && npm run type-check:test && npm run validate:lint:fix && npm run format:write"
   },
   "type": "module",
   "version": "0.1.0"

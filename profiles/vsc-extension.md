@@ -54,7 +54,7 @@ Eslint note: `eslint/eslint.config/` is the same shared core `ts-node-backend` u
 
 ```js
 settings: {
-  ...forImportPlugin.settings,
+  ...forPluginImportX.settings,
   'import-x/core-modules': ['vscode'],
 },
 ```
@@ -101,7 +101,7 @@ Names only — install current versions.
 **Packaging (dev, always):** `@vscode/vsce`
 **Lint (dev, always):** `eslint` `@eslint/js` `@typescript-eslint/eslint-plugin` `@typescript-eslint/parser` `eslint-plugin-import-x` `eslint-plugin-promise` `eslint-plugin-security` `eslint-plugin-unicorn` `eslint-import-resolver-typescript` `find-up` `globals` — nice-to-have, matches editor hover info even with ATA off: `@types/eslint-plugin-promise` `@types/eslint-plugin-security`
 **Hooks (dev, if husky):** `husky` `lint-staged`
-**Testing (dev, only once test framework is actually wired — see Conditional trims):** `@vscode/test-electron` `mocha` `@types/mocha`
+**Testing (dev, only once test framework is actually wired — see Conditional trims):** nothing extra for the unit layer (Node's own `node:test` + `node:assert/strict` — no framework install). Once a webview exists: `@playwright/test`.
 
 No `dotenv` here — nothing in this profile reads `.env` (see eslint note above); if the extension later grows a real runtime env-var need, add it then.
 
@@ -113,8 +113,11 @@ Confirm `engines.vscode` in `package.json` against the actually-installed VS Cod
 
 - **No husky:** delete the `lint-staged` block from package.json; skip `.husky/`.
 - **Husky:** `npx husky init` (adds the `prepare` script), then overwrite `.husky/pre-commit` and copy `.husky/pre-push` from templates.
-- **Testing deferred (default for a first prototype):** no `test/suite/`, no `@vscode/test-electron`/`mocha` install, no `test` script, no "Extension Tests" `launch.json` entry. Revisit once the extension does something worth regression-testing.
-- **Testing wired:** add `test/runTest.ts` (test-electron bootstrap) + `test/suite/**`, a `test` script, the `@vscode/test-electron`/`mocha`/`@types/mocha` install, and a second `launch.json` configuration ("Extension Tests").
+- **Testing deferred (default for a first prototype):** no `test/`, no `test` script. This profile's first cut is deliberately a single command wrapping `showInformationMessage` — genuinely nothing worth unit-testing yet. Revisit the moment the extension gains its first real, pure-logic function (a render function, a parser, a type guard — the shape doesn't matter, "does this file have logic that isn't `vscode.*` calls" does).
+- **Testing wired — corrected from an earlier, never-actually-exercised plan for this profile (`@vscode/test-electron`+`mocha`; superseded here 2026-07-30 by what a real project on this profile actually built and proved out, `workbench-color-customization`):**
+  - **Unit layer, always the first thing wired:** same `test/setup/register.mjs` + `resolveHooks.mjs` pattern as the `ts-node-backend` profile (Node's own native TypeScript execution under `node --test`, no framework dependency), with one addition specific to this profile — `resolveHooks.mjs`'s `resolve()` also redirects the bare `vscode` specifier to `test/fakes/vscode.ts` (a hand-written in-memory fake of just the `vscode` surface the extension actually calls: `Uri`, `workspace.fs`, `workspace.getConfiguration()`, `window.createOutputChannel`, ... — grown incrementally as new `vscode.*` calls get exercised, never speculatively). `vscode` isn't installed as a real package outside the extension host — only `@types/vscode`'s ambient types exist — so there's nothing else a bare `import 'vscode'` could resolve to in a test process. `test/tsconfig.json` (`noEmit: true`, own `include`) keeps `test/` out of a real `npm run compile`/`package` the same way `ts-node-backend`'s does out of its `npm run build`. Test-only helper exports on the fake (e.g. `resetVscodeFake()`, `seedConfig()`) let `node --test` share one process across sub-tests without state leaking between them (`node --test` isolates *files*, not `t.test()` sub-tests within one).
+  - **Browser/webview layer, only once a webview exists:** `@playwright/test` driving the real webview HTML/CSS/JS in an actual Chromium against a small purpose-built fixture (not the full real data) — almost every bug this shape of UI actually ships is a DOM/layout/z-index/scroll-geometry problem a fake DOM (jsdom) can't catch, confirmed the hard way on a real project before this layer existed. A `globalSetup.mjs` renders static fixture HTML once via the extension's own real render functions; spec files never import `src/`/`vscode` at all, only path-math and page-setup harness helpers with zero such dependency. Needs its own `test/browser/tsconfig.json` (`lib: ["ES2022","DOM"]` — `page.evaluate()` callbacks run browser-side) and its own `playwright.config.mjs`; `npx playwright install chromium` is a one-time local setup step, not part of `npm install`.
+  - Either layer: `test`/`test:unit`/`test:browser` scripts follow the exact same shape as `ts-node-backend`'s (see that profile for the literal script text) — copy the pattern, not `@vscode/test-electron`, which as far as this kit's own history shows was never actually installed on a real project scaffolded from this profile.
 - **Webview added (no webview by default — this profile's first cut is scriptless):** once a webview needs real client-side script, don't inline it as a JS-in-a-TS-template-string — write it as genuine `.js` file(s) under `public/` (not `media/` — that name is reserved for extension-host-only data files like bundled sample/mock JSON that never get served to the webview at all; splitting the two avoids mixing "gets wrapped in `asWebviewUri` and shipped to a browser context" with "gets read straight off disk by `vscode.workspace.fs`"), reference via `<script nonce="${nonce}" src="${scriptSrc}">`, and:
   - Set `localResourceRoots: [Uri.joinPath(context.extensionUri, 'public')]` in the panel's `WebviewOptions` — without it, `webview.asWebviewUri(...)`-resolved local files won't load.
   - Compute `scriptSrc` via `webview.asWebviewUri(Uri.joinPath(context.extensionUri, 'public', '<file>.js')).toString()`; the CSP's existing `script-src 'nonce-${nonce}'` already covers `<script src>` elements bearing that nonce, same as inline ones — no CSP change needed, just add the nonce attribute to the tag.
@@ -125,7 +128,7 @@ Confirm `engines.vscode` in `package.json` against the actually-installed VS Cod
 
 ## Verify
 
-1. `npm run validate` — clean (`type-check` + `lint:src` + `format:check`).
+1. `npm run validate` — clean (`type-check` + `lint:src` + `format:check`; add `type-check:test`/`lint:test`/`test` once testing is wired, same as `ts-node-backend`).
 2. `npm run lint:self` — clean (`eslint.config.mjs` + `eslint.config/` itself).
 3. `npm run compile` — emits `out/extension.cjs` with no esbuild errors.
 4. `npm run package` (create `dist/vsix/` first if it doesn't exist yet — `vsce` doesn't create nested output dirs itself) — confirm it exits zero and read its own "Files included in the VSIX" listing rather than trusting a clean exit alone (see the packaged-contents note above for what that listing has already caught here).

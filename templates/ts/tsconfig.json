@@ -78,5 +78,10 @@
     "dist",
     "node_modules"
   ],
-  "include": ["shared", "src", "test"]
+  // test/ is deliberately not included here — this tsc really emits
+  // (npm run build), and test/ is only ever executed directly by Node's
+  // own native TypeScript stripping (test:unit), never compiled. Including
+  // it would make every `npm run build` also emit a dead-weight dist/test/.
+  // See test/tsconfig.json for the separate config that type-checks it.
+  "include": ["shared", "src"]
 }
