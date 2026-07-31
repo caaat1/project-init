@@ -39,6 +39,7 @@
     "lint:test": "npm run lint -- ./test",
     "lint:test:fix": "npm run lint:test -- --fix",
     "start": "node dist/src/_index.js",
+    "stats": "tsx stats/general.ts",
     "test": "npm run test:unit",
     "test:unit": "node --import ./test/setup/register.mjs --test \"test/unit/**/*.test.ts\"",
     "type-check": "tsc --noEmit",

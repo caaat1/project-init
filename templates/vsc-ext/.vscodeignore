@@ -20,6 +20,7 @@ node_modules/**
 out/**/*.map
 out/**/*.tsbuildinfo
 src/**
+stats/**
 test/**
 tsconfig.json
 types/**
