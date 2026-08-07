@@ -19,5 +19,11 @@
   // Overrides the root config's own inherited "exclude" outright — see
   // test/tsconfig.json's identical comment for why.
   "exclude": [],
-  "include": ["**/*.ts"]
+  // ../src/types/**/*.ts unconditionally, same reasoning as
+  // test/tsconfig.json's identical entry — stats/ doesn't currently import
+  // anything from src/ that would need an ambient augmentation, but the
+  // failure mode when a separate program silently lacks one is exactly the
+  // "invisible until something happens to reach it" kind not worth risking
+  // for a one-line include.
+  "include": ["**/*.ts", "../src/types/**/*.ts"]
 }

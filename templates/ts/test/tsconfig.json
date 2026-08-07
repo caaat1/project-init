@@ -17,13 +17,18 @@
   // *its* directory, not this one) — nothing under test/ needs the general
   // scratch/build excludes anyway.
   "exclude": [],
-  // If the project has its own src/types/*.d.ts ambient module
-  // augmentations (session typing, etc.), add them here too, e.g.
-  // "../src/types/**/*.ts" — they only apply within a program that
-  // actually includes them; they're never pulled in transitively just by
-  // importing a file that references the augmented type, unlike a normal
-  // value/type import. The root tsconfig gets this for free (src/types is
-  // already under its own "src" include entry); this program needs it
+  // src/types/**/*.ts is included unconditionally, not just "add it if you
+  // end up needing it": this profile's own source tree always creates
+  // src/types/ (for typeRoots) from day one, and any ambient module
+  // augmentation dropped in there (session typing, etc.) only applies within
+  // a program that actually includes it — it's never pulled in transitively
+  // just by importing a file that references the augmented type, unlike a
+  // normal value/type import. The root tsconfig gets this for free (src/types
+  // is already under its own "src" include entry); this program needs it
   // spelled out explicitly since it's a separate program from the root's.
-  "include": ["**/*.ts"]
+  // Confirmed live: a real project (cobalt-loom, 2026-08-07) hit exactly this
+  // gap — a global augmentation invisible under test/tsconfig.json's own
+  // program, silently, because nothing under test/ had ever imported deep
+  // enough to need it before. Rename src/types/ and this needs updating too.
+  "include": ["**/*.ts", "../src/types/**/*.ts"]
 }
