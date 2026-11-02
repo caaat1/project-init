@@ -1,5 +1,6 @@
-# Set default behavior to automatically normalize line endings
-* text=auto
+# Normalize line endings, and keep LF on every checkout: Prettier checks for
+# LF, and a Windows runner's default autocrlf would otherwise check out CRLF.
+* text=auto eol=lf
 
 # Explicitly declare text files you want to always be normalized and converted
 *.js text

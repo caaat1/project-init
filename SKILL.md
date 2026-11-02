@@ -60,4 +60,4 @@ This phase is the point of the whole exercise — a scaffold that hasn't been ex
 - Files/dirs starting with `-` are temporary: git-ignored and tsconfig-excluded.
 - `package-lock.json` is intentionally not committed.
 - Keep JSON keys and config lists (`.gitignore`, `.prettierignore`, `tsconfig` `include`/`exclude`, cSpell `words`, etc.) in **ASCII order** — `&` < `*` < `-` < `.` < digits < uppercase < lowercase — not just "alphabetical" (case matters). Break this only when order is load-bearing (gitignore negations, ESLint cascades, `extends` chains) or within a comment-headed group whose grouping itself conveys meaning (e.g. a section header) — sort entries *within* such a group, but don't necessarily reorder the groups themselves.
-- Type names use a `T_` prefix; further conventions live in the scaffolded CLAUDE.md.
+- Generic type parameters use a `T_` prefix; further conventions live in the scaffolded CLAUDE.md.

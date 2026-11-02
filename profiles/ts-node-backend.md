@@ -84,7 +84,9 @@ stats/
 
 ## Dependency sets
 
-Names only — install current versions.
+Names only — install current versions, `typescript` and `code-growth` aside.
+
+`typescript` goes in exactly pinned, `npm install --save-dev --save-exact typescript@6.0.3`, not at its current version: `typescript-eslint` caps its peer range (`<6.1.0` as of 2026-11-02, while TypeScript's current is 7), and this kit lints with it. Lift the pin once `npm view @typescript-eslint/parser peerDependencies` allows a newer one.
 
 **Always (dev):** `typescript` `@types/node` `tsx` `rimraf` `prettier` `dotenv` `nodemon`
 **Lint (dev, always):** `eslint` `@eslint/js` `@typescript-eslint/eslint-plugin` `@typescript-eslint/parser` `eslint-plugin-import-x` `eslint-plugin-promise` `eslint-plugin-security` `eslint-plugin-unicorn` `eslint-import-resolver-typescript` `find-up` `globals` — nice-to-have, matches editor hover info even with ATA off: `@types/eslint-plugin-promise` `@types/eslint-plugin-security`

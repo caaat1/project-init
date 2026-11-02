@@ -60,6 +60,9 @@ export const baseRules = {
   'no-implied-eval': 'off',
   'no-loss-of-precision': 'off',
   'no-magic-numbers': 'off',
+  // TypeScript itself reports undefined names, and this rule doesn't know
+  // global type namespaces, so it flags `NodeJS.ErrnoException`.
+  'no-undef': 'off',
   'no-unused-vars': 'off',
 
   // Common backend rules
