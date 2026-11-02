@@ -1,5 +1,6 @@
 ---
 name: project-init
+model: sonnet
 description: Scaffold a new project from Konstantin's house conventions — git/npm init, dependency sets, strict tsconfig, modular ESLint flat config, Prettier, husky, cSpell, VS Code settings, CLAUDE.md. Use when starting or initializing a new project, or when the user says "new project", "scaffold a project", "project setup", or "init a repo".
 ---
 
@@ -31,7 +32,7 @@ Record the answers; the profile maps each to dependency sets, template picks, an
 ## Phase 2 — Scaffold
 
 - `git init -b main`.
-- Copy template files per the profile's file map; fill `{{PROJECT_NAME}}` / `{{DESCRIPTION}}` placeholders.
+- Copy template files per the profile's file map with shell commands (`cp`, then `sed` for `{{PROJECT_NAME}}` / `{{DESCRIPTION}}`), never by reading and rewriting them. Open a template only to make a conditional edit or fix a failure.
 - Apply the profile's conditional edits (trim scripts, prune deps, adjust ignores) — the templates ship maximal; scaffolding subtracts.
 - Create the minimal source tree the profile specifies, including a runnable entry point.
 
@@ -47,7 +48,7 @@ This phase is the point of the whole exercise — a scaffold that hasn't been ex
 
 - `npm run validate` must pass clean (type-check + lint + format check).
 - Run the profile's smoke entry and observe the expected output.
-- Fix and re-run until green. If a **template** is at fault (not the fill-in), fix the scaffolded copy *and* report the discrepancy to the user so the template repo gets patched — that feedback loop is how this kit improves.
+- Fix and re-run, at most three rounds; if it's still failing, stop and report what fails rather than keep trying. If a **template** is at fault (not the fill-in), fix the scaffolded copy *and* report the discrepancy to the user so the template repo gets patched — that feedback loop is how this kit improves.
 
 ## Phase 5 — Commit
 
