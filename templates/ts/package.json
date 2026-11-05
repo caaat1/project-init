@@ -12,7 +12,7 @@
       "prettier --write"
     ]
   },
-  "main": "dist/src/_index.js",
+  "main": "dist/src/index.js",
   "name": "{{PROJECT_NAME}}",
   "overrides": {
     "eslint-plugin-import": {
@@ -38,7 +38,7 @@
     "lint:src:no-cache": "npm run lint:src -- --no-cache",
     "lint:test": "npm run lint -- ./test",
     "lint:test:fix": "npm run lint:test -- --fix",
-    "start": "node dist/src/_index.js",
+    "start": "node dist/src/index.js",
     "stats:general": "code-growth",
     "stats:general:check": "code-growth check",
     "stats:general:collect": "code-growth collect",

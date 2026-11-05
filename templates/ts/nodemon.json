@@ -1,6 +1,6 @@
 {
   "delay": 1000,
-  "exec": "tsx src/_index.ts",
+  "exec": "tsx src/index.ts",
   "ext": "ts, json, prisma",
   "ignore": [
     ".env*",
