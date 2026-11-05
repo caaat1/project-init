@@ -12,14 +12,18 @@ import { deriveForPluginImportX } from './forPluginImportX/derive.mjs'
 
 const rootDir = findProjectRootDir(import.meta.dirname)
 const tsconfigPath = resolve(rootDir, 'tsconfig.json')
-// test/ is deliberately not in the root tsconfig's own `include` (see that
-// file's own comment) — it has its own, so it can still be type-checked
-// without ever being part of a real `npm run build` emit.
-const testTsconfigPath = resolve(rootDir, 'test/tsconfig.json')
+// Tests live beside their units but out of the root tsconfig's program (see
+// that file's own comment): tsconfig.test.json type-checks them without their
+// ever being part of a real `npm run build` emit.
+const testTsconfigPath = resolve(rootDir, 'tsconfig.test.json')
 
 /** @type {import('eslint').Linter.Config} */
 export const eslintConfigTest = {
-  files: ['test/**/*.{ts,mts,cts}'],
+  files: [
+    'src/**/*.test.{ts,mts,cts}',
+    'src/**/fixture/**/*.{ts,mts,cts}',
+    'test/**/*.{ts,mts,cts}',
+  ],
   languageOptions: {
     globals: {
       ...globals.node,
@@ -35,7 +39,7 @@ export const eslintConfigTest = {
   plugins: basePlugins,
   rules: {
     ...baseRules,
-    // No import/extensions override here — test/'s own imports of src/ use
+    // No import/extensions override here — a test's own imports use
     // the same `.js` NodeNext specifiers src/ uses internally. tsc's own
     // NodeNext resolution already maps them to the sibling `.ts` source at
     // type-check time (same mechanism that already makes src/'s internal
@@ -49,7 +53,7 @@ export const eslintConfigTest = {
     // specifiers, e.g. Playwright, would need to reconsider this — see
     // vsc-extension's own test/browser/ for that shape.)
 
-    // Kebab-case/camelCase mixing across test/ (helpers/, fakes/, .test.ts
+    // Kebab-case/camelCase mixing across tests (helpers/, fakes/, .test.ts
     // files) isn't worth policing the way src/'s own naming is.
     'unicorn/filename-case': 'off',
     // Every fs call test/ makes typically operates on locally-generated

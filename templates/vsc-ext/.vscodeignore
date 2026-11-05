@@ -23,4 +23,5 @@ src/**
 stats/**
 test/**
 tsconfig.json
+tsconfig.test.json
 types/**

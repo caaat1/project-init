@@ -9,7 +9,9 @@
     "dist/**/*",
     "logs/**/*",
     "node_modules/**/*",
-    "prisma/migrations/"
+    "prisma/migrations/",
+    "src/**/*.test.ts",
+    "src/**/fixture/**/*"
   ],
   "watch": ["src/"]
 }

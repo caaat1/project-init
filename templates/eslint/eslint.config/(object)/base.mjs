@@ -217,6 +217,8 @@ export const baseRules = {
 /** @type {import('eslint').Linter.Config} */
 export const eslintConfigBase = {
   files: ['src/**/*.{ts,mts,cts}'],
+  // Tests sit beside their units; test.mjs lints them, against their own program.
+  ignores: ['src/**/*.test.{ts,mts,cts}', 'src/**/fixture/**'],
   languageOptions: {
     globals: {
       ...globals.node,
