@@ -6,7 +6,6 @@ ignoreWords: []
 import: []
 version: '0.2'
 words:
-  - ehthumbs
   - eslintcache
   - nodenext
   - unwired

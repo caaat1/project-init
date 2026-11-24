@@ -8,7 +8,7 @@ Copy from `templates/`, filling `{{PROJECT_NAME}}` and `{{DESCRIPTION}}`:
 
 | Template                                         | Destination                     | Notes                                                                     |
 | ------------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------- |
-| `common/.gitignore`                              | `.gitignore`                    |                                                                           |
+| `common/.gitignore`                              | `.gitignore`                    | Grows from `node_modules/` and the lockfile: add each producer's entry, under its reason line, as the scaffold brings it (see Gitignore note) |
 | `common/.gitattributes`                          | `.gitattributes`                |                                                                           |
 | `common/.editorconfig`                           | `.editorconfig`                 |                                                                           |
 | `common/.cspell.config.yml`                      | `.cspell.config.yml`            | See cspell note below; grow `words` as the project accumulates vocabulary |
@@ -38,7 +38,9 @@ Rule-testing note: `(plugin)/noVisibilityWidening.mjs` and `(plugin)/requireOver
 
 The AddonEnv/`.env`-for-linting mechanism from the old eslint templates is gone — this core has no dependency on `.env` or a `shared/` runtime helper. `dotenv` and `.env` are still needed here, just for the app's own runtime config (`PORT`, `DATABASE_URL`), not for eslint.
 
-Cspell note: `common/.cspell.config.yml`'s `words` list was audited against what actually renders from the templates (2026-07-16) and pruned to just `ehthumbs`/`eslintcache`/`nodenext` — the only entries that occurred anywhere outside the cspell config file itself (`.gitignore`, `package.json`'s lint scripts, `tsconfig.json`/`jsconfig.json`). Stale entries dropped: `Caaat` (xDom's own npm scope, irrelevant here), `dbname`/`Konstantin`/`noopener`/`noreferrer`/`pids`/`subfolders` (no source), and `dotenv` (a real dependency of this profile, but not present in any static template file — it only becomes literal text in the *installed* `package.json` after `npm install dotenv` runs, so don't pre-add it; let cspell flag it live if it ever does, per "grow as needed" below).
+Cspell note: `common/.cspell.config.yml`'s `words` list was audited against what actually renders from the templates (2026-07-16) and pruned to just `eslintcache`/`nodenext` (`ehthumbs` went with the grown `.gitignore`, 2026-11-24) — the only entries that occurred anywhere outside the cspell config file itself (`.gitignore`, `package.json`'s lint scripts, `tsconfig.json`/`jsconfig.json`). Stale entries dropped: `Caaat` (xDom's own npm scope, irrelevant here), `dbname`/`Konstantin`/`noopener`/`noreferrer`/`pids`/`subfolders` (no source), and `dotenv` (a real dependency of this profile, but not present in any static template file — it only becomes literal text in the *installed* `package.json` after `npm install dotenv` runs, so don't pre-add it; let cspell flag it live if it ever does, per "grow as needed" below).
+
+Gitignore note: `.gitignore` is grown, not scaffolded (gitignore-hygiene skill). The template holds `node_modules/` and the lockfile; add each entry the scaffold makes live, under a `# <producer>: <why>` reason line: `.eslintcache` (the lint script's `--cache`), `/.husky/_/` (husky, if hooks), `/dist/` (the build), `.env` (dotenv, the app's config), and `/generated/` only if Prisma. Scratch files, OS droppings and `.claude/settings.local.json` live in git's global excludes file, `~/.config/git/ignore`, never in the project.
 
 `nodemon.json`'s `exec` is `tsx src/index.ts` — matches the entry convention; no edit needed.
 
@@ -109,6 +111,7 @@ Install `eslint`, `@typescript-eslint/*`, and the `eslint-plugin-*` set with **n
 ## Verify
 
 1. `npm run validate` — clean (now includes `type-check:test`, `lint:test`, and `npm run test` — see Testing note above).
+   And `node ~/.claude/skills/gitignore-hygiene/scripts/check.mjs` exits 0: every `.gitignore` entry live or declared.
 2. Smoke: server stack → start `npm run dev` in background, `GET /health` returns 200, stop it. Plain → `npx tsx src/index.ts` exits 0 with the startup log line.
 3. `npm run build` — emits `dist/src/index.js` (not flat `dist/index.js` — `tsconfig.json`'s `rootDir: "./"` preserves the `src/` prefix, since it must also cover the sibling `shared` include root; tests are deliberately excluded from this same program, see Testing note above, so they never emit into `dist/`); `npm start` behaves like the smoke run.
 4. `npm run test` — clean, and actually asserts something real (not a placeholder). At minimum: the render/pure-logic layer, both auth middleware branches, and — if server stack chosen — one supertest pass through the real app confirming the happy path and one 401/403 path.
