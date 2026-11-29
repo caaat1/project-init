@@ -6,8 +6,5 @@ ignoreWords: []
 import: []
 version: '0.2'
 words:
-  - depcheckrc
   - esbuild
-  - eslintcache
   - nodenext
-  - unwired

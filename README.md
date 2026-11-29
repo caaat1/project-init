@@ -20,12 +20,11 @@ Then in any empty project directory, tell Claude Code: *"set up a new TS backend
 SKILL.md          orchestrator — phases: interview → scaffold → install → verify → commit
 profiles/         one file per project kind; currently ts-node-backend, vsc-extension, settings-sandbox
 templates/
-  common/         .gitignore, .gitattributes, .editorconfig, cSpell, CLAUDE.md skeleton
-  ts/             tsconfig, package.json, Prettier, nodemon, depcheck
-  eslint/         modular flat config (sections + per-project profile.mjs knob)
+  common/         .gitignore, .gitattributes, .editorconfig, .npmrc, cSpell, CLAUDE.md skeleton
+  ts/             ts-node-backend: tsconfig (+ build), package.json, eslint.config.ts, nodemon
   husky/          pre-commit (lint-staged), pre-push (validate, delete-only guard)
   vscode/         settings + extensions
-  vsc-ext/        vsc-extension profile's own tsconfig/package.json/esbuild/etc.
+  vsc-ext/        vsc-extension: tsconfig, package.json, eslint.config.ts, launch/tasks
   settings-sandbox/ extensions.json + README templates for the non-code settings-sandbox profile
 ```
 

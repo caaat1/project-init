@@ -1,67 +1,32 @@
 {
   "compilerOptions": {
-    // Type Checking
-
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
+    "erasableSyntaxOnly": true,
     "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "lib": ["ES2024"],
+    "module": "NodeNext",
+    "moduleDetection": "force",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
+    "noErrorTruncation": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,
     "noPropertyAccessFromIndexSignature": true,
     "noUncheckedIndexedAccess": true,
+    "noUncheckedSideEffectImports": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "strict": true,
-
-    // Modules
-
-    "module": "NodeNext",
-    "moduleResolution": "nodenext",
-    "noUncheckedSideEffectImports": true,
-    "paths": {
-      "@/*": ["./src/*"]
-    },
     "resolveJsonModule": true,
-    "rootDir": "./",
-    "types": ["node"],
-    "typeRoots": ["types", "./node_modules/@types"],
-
-    // Emit
-
-    "declaration": false,
-    "newLine": "lf",
-    "noEmit": true,
-    "removeComments": true,
-    "sourceMap": false,
-
-    // Interop Constraints
-
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-
-    // Language and Environment
-
-    "lib": ["ES2022"],
-    "moduleDetection": "force",
-    "target": "ES2022",
-
-    // Projects
-
-    "incremental": true,
-    "tsBuildInfoFile": "./out/.tsbuildinfo",
-
-    // Output Formatting
-
-    "noErrorTruncation": true,
-    "pretty": true,
-
-    // Completeness
-
-    "skipLibCheck": true
+    "rewriteRelativeImportExtensions": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2024",
+    "types": ["node", "vscode"],
+    "verbatimModuleSyntax": true
   },
   "exclude": [
     "**/&*",
@@ -70,8 +35,9 @@
     "**/.tmp",
     "**/temp",
     "**/tmp",
+    "dist",
     "node_modules",
     "out"
   ],
-  "include": ["src", "test", "types"]
+  "include": ["eslint.config.ts", "src", "test"]
 }

@@ -14,50 +14,46 @@
   },
   "description": "{{DESCRIPTION}}",
   "engines": {
-    "vscode": "^1.90.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
+    "vscode": "^1.146.0"
   },
+  "files": [
+    "out/extension.cjs"
+  ],
   "license": "ISC",
   "lint-staged": {
-    "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}": [
-      "prettier --write",
-      "npm run lint:src:fix"
-    ],
-    "*.{json,md,yml,yaml}": [
-      "prettier --write"
+    "*.{cjs,cts,js,json,json5,jsonc,md,mjs,mts,ts}": [
+      "eslint --flag unstable_native_nodejs_ts_config --fix --no-warn-ignored --max-warnings 0"
     ]
   },
-  "main": "./out/extension.cjs",
+  "main": "out/extension.cjs",
   "name": "{{PROJECT_NAME}}",
   "overrides": {
-    "eslint-plugin-import": {
-      "eslint": "$eslint"
-    }
+    "katex": "0.19.1",
+    "minimatch": "^11.0.1"
   },
+  "prettier": "@fibber/eslint-config-taut/prettier.json",
+  "private": true,
   "scripts": {
-    "compile": "node esbuild.js",
-    "compile:production": "node esbuild.js --production",
-    "format:check": "prettier --check .",
-    "format:write": "prettier --write .",
-    "lint": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored --max-warnings 0",
-    "lint:self": "npm run lint -- ./eslint.config.mjs \"./eslint.config/**/*.mjs\"",
-    "lint:self:fix": "npm run lint:self -- --fix",
-    "lint:src": "npm run lint -- ./src",
-    "lint:src:fix": "npm run lint:src -- --fix",
-    "lint:src:fix:no-cache": "npm run lint:src:fix -- --no-cache",
-    "lint:src:no-cache": "npm run lint:src -- --no-cache",
+    "compile": "esbuild src/extension.ts --bundle --external:vscode --format=cjs --outfile=out/extension.cjs --platform=node --sourcemap",
+    "compile:production": "esbuild src/extension.ts --bundle --external:vscode --format=cjs --outfile=out/extension.cjs --platform=node --minify",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config --max-warnings 0 .",
+    "lint:fix": "npm run lint -- --fix",
+    "lint:taut": "taut-check",
     "out:clean": "rimraf out",
-    "package": "vsce package --out dist/vsix/",
+    "package": "vsce package --no-dependencies --out dist/vsix/",
     "package:bump": "npm version patch --no-git-tag-version && npm run package",
+    "prepare": "husky",
     "stats:general": "code-growth",
     "stats:general:check": "code-growth check",
     "stats:general:collect": "code-growth collect",
     "stats:general:drop": "code-growth drop",
     "stats:general:render": "code-growth render",
-    "type-check": "tsc --noEmit",
-    "validate": "npm run type-check && npm run lint:src && npm run format:check && npm run stats:general:check",
-    "validate:fix": "npm run type-check && npm run lint:src:fix && npm run format:write",
+    "type-check": "tsc -p tsconfig.json",
+    "validate": "npm run type-check && npm run lint && npm run lint:taut && npm run stats:general:check",
+    "validate:fix": "npm run type-check && npm run lint:fix && npm run lint:taut",
     "vscode:prepublish": "npm run compile:production",
-    "watch": "node esbuild.js --watch"
+    "watch": "esbuild src/extension.ts --bundle --external:vscode --format=cjs --outfile=out/extension.cjs --platform=node --sourcemap --watch=forever"
   },
   "type": "module",
   "version": "0.1.0"
