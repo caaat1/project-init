@@ -1,88 +1,41 @@
 {
   "compilerOptions": {
-    // Type Checking
-
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
+    "erasableSyntaxOnly": true,
     "exactOptionalPropertyTypes": true,
-    "noEmitOnError": true,
+    "forceConsistentCasingInFileNames": true,
+    "lib": ["ES2024"],
+    "module": "NodeNext",
+    "moduleDetection": "force",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
+    "noErrorTruncation": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,
     "noPropertyAccessFromIndexSignature": true,
     "noUncheckedIndexedAccess": true,
+    "noUncheckedSideEffectImports": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "strict": true,
-
-    // Modules
-
-    "module": "NodeNext",
-    "moduleResolution": "nodenext",
-    "noUncheckedSideEffectImports": true,
-    "paths": {
-      "@/*": ["./src/*"],
-      "@shared/*": ["./shared/*"]
-    },
     "resolveJsonModule": true,
-    "rootDir": "./",
+    "rewriteRelativeImportExtensions": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2024",
     "types": ["node"],
-    "typeRoots": ["src/types", "./node_modules/@types"],
-
-    // Emit
-
-    "declaration": true,
-    "declarationMap": true,
-    "newLine": "lf",
-    "noEmit": false,
-    "outDir": "./dist",
-    "removeComments": true,
-    "sourceMap": true,
-
-    // Interop Constraints
-
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "verbatimModuleSyntax": true,
-
-    // Language and Environment
-
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "lib": ["ES2022"],
-    "moduleDetection": "force",
-    "target": "ES2022",
-
-    // Projects
-
-    "incremental": true,
-    "tsBuildInfoFile": "./dist/.tsbuildinfo",
-
-    // Output Formatting
-
-    "noErrorTruncation": true,
-    "pretty": true,
-
-    // Completeness
-
-    "skipLibCheck": true
+    "verbatimModuleSyntax": true
   },
   "exclude": [
     "**/&*",
-    "**/*.test.ts",
     "**/-*",
     "**/.temp",
     "**/.tmp",
-    "**/fixture",
     "**/temp",
     "**/tmp",
     "dist",
     "node_modules"
   ],
-  // Tests live beside their units (*.test.ts, a test's fixture/ folder) and
-  // stay out of this program: this tsc really emits (npm run build), and tests
-  // are only ever executed directly by Node's own native TypeScript stripping
-  // (test:unit), never compiled. tsconfig.test.json type-checks them.
-  "include": ["shared", "src"]
+  "include": ["eslint.config.ts", "src", "test"]
 }

@@ -1,59 +1,49 @@
 {
   "author": "",
   "description": "{{DESCRIPTION}}",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "files": [
+    "dist"
+  ],
   "license": "ISC",
   "lint-staged": {
-    "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}": [
-      "prettier --write",
-      "npm run lint:src:fix",
-      "npm run lint:test:fix"
-    ],
-    "*.{json,md,yml,yaml}": [
-      "prettier --write"
+    "*.{cjs,cts,js,json,json5,jsonc,md,mjs,mts,ts}": [
+      "eslint --flag unstable_native_nodejs_ts_config --fix --no-warn-ignored --max-warnings 0"
     ]
   },
-  "main": "dist/src/index.js",
+  "main": "dist/index.js",
   "name": "{{PROJECT_NAME}}",
   "overrides": {
-    "eslint-plugin-import": {
-      "eslint": "$eslint"
-    }
+    "katex": "0.19.1",
+    "minimatch": "^11.0.1"
   },
+  "prettier": "@fibber/eslint-config-taut/prettier.json",
+  "private": true,
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "build:clean": "npm run dist:clean && npm run build",
     "db:format": "prisma format",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "dev": "nodemon",
     "dist:clean": "rimraf dist",
-    "format:check": "prettier --check .",
-    "format:write": "prettier --write .",
-    "lint": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored --max-warnings 0",
-    "lint:self": "npm run lint -- ./eslint.config.mjs \"./eslint.config/**/*.mjs\"",
-    "lint:self:fix": "npm run lint:self -- --fix",
-    "lint:src": "npm run lint -- ./src",
-    "lint:src:fix": "npm run lint:src -- --fix",
-    "lint:src:fix:no-cache": "npm run lint:src:fix -- --no-cache",
-    "lint:src:no-cache": "npm run lint:src -- --no-cache",
-    "lint:test": "npm run lint -- ./test",
-    "lint:test:fix": "npm run lint:test -- --fix",
-    "start": "node dist/src/index.js",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config --max-warnings 0 .",
+    "lint:fix": "npm run lint -- --fix",
+    "lint:taut": "taut-check",
+    "prepare": "husky",
+    "start": "node dist/index.js",
     "stats:general": "code-growth",
     "stats:general:check": "code-growth check",
     "stats:general:collect": "code-growth collect",
     "stats:general:drop": "code-growth drop",
     "stats:general:render": "code-growth render",
     "test": "npm run test:unit",
-    "test:unit": "node --import ./test/setup/register.mjs --test \"src/**/*.test.ts\"",
-    "type-check": "tsc --noEmit",
-    "type-check:test": "tsc --noEmit -p tsconfig.test.json",
-    "validate": "npm run validate:static && npm run test",
-    "validate:fix": "npm run validate:static:fix && npm run test",
-    "validate:lint": "npm run lint:src && npm run lint:test",
-    "validate:lint:fix": "npm run lint:src:fix && npm run lint:test:fix",
-    "validate:static": "npm run type-check && npm run type-check:test && npm run validate:lint && npm run format:check && npm run stats:general:check",
-    "validate:static:fix": "npm run type-check && npm run type-check:test && npm run validate:lint:fix && npm run format:write"
+    "test:unit": "node --test \"src/**/*.test.ts\"",
+    "type-check": "tsc -p tsconfig.json",
+    "validate": "npm run type-check && npm run lint && npm run lint:taut && npm run test && npm run stats:general:check",
+    "validate:fix": "npm run type-check && npm run lint:fix && npm run lint:taut && npm run test"
   },
   "type": "module",
   "version": "0.1.0"

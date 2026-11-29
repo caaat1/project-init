@@ -1,10 +1,21 @@
 {
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "always",
+    "source.fixAll.eslint": "always",
+    "source.fixAll.prettier": "never",
+    "source.organizeImports": "never",
+    "source.removeUnusedImports": "always"
+  },
+  "editor.formatOnSave": false,
+  "eslint.options": {
+    "flags": ["unstable_native_nodejs_ts_config"]
+  },
   "markdown.styles": [".vscode/window-title.css"],
   "workbench.colorCustomizations": {
-    "editorGroupHeader.border": "#1a1a1aff", // Line below header
-    "editorGroupHeader.noTabsBackground": "#1a1a1aff", // When tabs are hidden ("workbench.editor.showTabs": "single")
-    "editorGroupHeader.tabsBackground": "#333333ff", // Tab strip background (including empty space)
-    "editorGroupHeader.tabsBorder": "#1a881aff", // Thin line below tabs
+    "editorGroupHeader.border": "#1a1a1aff",
+    "editorGroupHeader.noTabsBackground": "#1a1a1aff",
+    "editorGroupHeader.tabsBackground": "#333333ff",
+    "editorGroupHeader.tabsBorder": "#1a881aff",
     "sideBar.background": "#004000ff",
     "statusBar.background": "#007accff",
     "statusBar.border": "#3c3c3cff",
