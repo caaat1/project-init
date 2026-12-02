@@ -1,0 +1,19 @@
+{
+  "description": "Types, schemas and logic shared by the {{PROJECT_NAME}} client and server.",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "name": "@{{PROJECT_NAME}}/shared",
+  "private": true,
+  "scripts": {
+    "type-check": "tsc -p tsconfig.json"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

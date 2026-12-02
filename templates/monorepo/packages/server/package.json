@@ -1,0 +1,22 @@
+{
+  "description": "The {{PROJECT_NAME}} HTTP server.",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "dist/index.js",
+  "name": "@{{PROJECT_NAME}}/server",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "build:clean": "npm run dist:clean && npm run build",
+    "dev": "nodemon",
+    "dist:clean": "rimraf dist",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "type-check": "tsc -p tsconfig.json"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

@@ -13,8 +13,8 @@ All paths below are relative to this skill's directory. **Templates are the sour
 ## Phase 0 — Preconditions
 
 - Confirm the target directory (default: current working directory). If it is not empty, list its contents and confirm with the user before writing anything.
-- Pick a profile from `profiles/` (currently: `ts-node-backend`, `vsc-extension`, `settings-sandbox`). If nothing fits, say so and offer the closest profile as a base rather than improvising a full setup.
-- `settings-sandbox` is a different shape of profile from the other two — non-code, no git/npm by default. If it's the pick, skip straight to that profile's own Interview/Scaffold/Install/Verify/Commit sections rather than applying this file's generic Phase 1–5 assumptions (they're written for buildable projects).
+- Pick a profile from `profiles/` (currently: `ts-monorepo`, `ts-node-backend`, `vsc-extension`, `settings-sandbox`). If nothing fits, say so and offer the closest profile as a base rather than improvising a full setup.
+- `settings-sandbox` is a different shape of profile from the others — non-code, no git/npm by default. If it's the pick, skip straight to that profile's own Interview/Scaffold/Install/Verify/Commit sections rather than applying this file's generic Phase 1–5 assumptions (they're written for buildable projects).
 - Read the chosen profile file completely before asking any questions — it defines what is fixed vs. what to ask.
 
 ## Phase 1 — Interview

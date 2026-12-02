@@ -1,0 +1,9 @@
+{
+  "$schema": "../../node_modules/code-growth/schema/config.json",
+  "include": [
+    "packages/client/src",
+    "packages/server/src",
+    "packages/shared/src"
+  ],
+  "project": "{{PROJECT_NAME}}"
+}

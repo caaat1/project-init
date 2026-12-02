@@ -1,0 +1,46 @@
+{
+  "author": "",
+  "description": "{{DESCRIPTION}}",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "files": [],
+  "license": "ISC",
+  "lint-staged": {
+    "*.{cjs,cts,js,json,json5,jsonc,md,mjs,mts,ts}": [
+      "eslint --flag unstable_native_nodejs_ts_config --fix --no-warn-ignored --max-warnings 0"
+    ]
+  },
+  "name": "{{PROJECT_NAME}}",
+  "overrides": {
+    "katex": "0.19.1",
+    "minimatch": "^11.0.8"
+  },
+  "prettier": "@fibber/eslint-config-taut/prettier.json",
+  "private": true,
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "dev:client": "npm run dev --workspace @{{PROJECT_NAME}}/client",
+    "dev:server": "npm run dev --workspace @{{PROJECT_NAME}}/server",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config --max-warnings 0 .",
+    "lint:fix": "npm run lint -- --fix",
+    "lint:taut": "taut-check",
+    "prepare": "husky",
+    "stats:general": "code-growth",
+    "stats:general:check": "code-growth check",
+    "stats:general:collect": "code-growth collect",
+    "stats:general:drop": "code-growth drop",
+    "stats:general:render": "code-growth render",
+    "test": "node --test --test-reporter=dot --test-timeout=10000 \"packages/*/src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "type-check": "tsc -p tsconfig.json && npm run type-check --workspaces",
+    "validate": "npm run type-check && npm run lint && npm run lint:taut && npm run test && npm run stats:general:check",
+    "validate:fix": "npm run type-check && npm run lint:fix && npm run lint:taut && npm run test"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/client",
+    "packages/server",
+    "packages/shared"
+  ]
+}

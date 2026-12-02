@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2024"],
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "types": ["vite/client"]
+  },
+  "extends": "../../tsconfig.json",
+  "include": ["src"]
+}

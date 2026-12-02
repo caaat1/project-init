@@ -1,0 +1,13 @@
+{
+  "delay": 1000,
+  "exec": "node --env-file-if-exists=.env src/index.ts",
+  "ext": "ts, json",
+  "ignore": [
+    ".env*",
+    "dist/**/*",
+    "node_modules/**/*",
+    "src/**/*.test.ts",
+    "src/**/fixture/**/*"
+  ],
+  "watch": ["../shared/src/", "src/"]
+}
