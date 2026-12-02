@@ -13,6 +13,7 @@ All paths below are relative to this skill's directory. **Templates are the sour
 ## Phase 0 — Preconditions
 
 - Confirm the target directory (default: current working directory). If it is not empty, list its contents and confirm with the user before writing anything.
+- The target directory's name must be kebab-case (lowercase, digits, and hyphens only — no spaces, no underscores, no mixed case). If it isn't, stop before scaffolding: tell the user the required name and ask whether to create/rename the directory to match, or to pick a different target. Never scaffold into a non-conforming directory name. The rule binds the directory, not the project: the project name the interview asks for may differ (an iteration folder `alpha` holding the project `avilogic`), and it must be kebab-case too.
 - Pick a profile from `profiles/` (currently: `ts-monorepo`, `ts-node-backend`, `vsc-extension`, `settings-sandbox`). If nothing fits, say so and offer the closest profile as a base rather than improvising a full setup.
 - `settings-sandbox` is a different shape of profile from the others — non-code, no git/npm by default. If it's the pick, skip straight to that profile's own Interview/Scaffold/Install/Verify/Commit sections rather than applying this file's generic Phase 1–5 assumptions (they're written for buildable projects).
 - Read the chosen profile file completely before asking any questions — it defines what is fixed vs. what to ask.
