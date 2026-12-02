@@ -18,16 +18,16 @@ The three packages are fixed. A project without a client yet still gets one: an 
 
 `templates/monorepo/` mirrors the destination tree: copy it whole (`cp -r templates/monorepo/. .`), then the shared templates, filling `{{PROJECT_NAME}}`, `{{DESCRIPTION}}` and `{{DATE}}` in every copied file:
 
-| Template                              | Destination                          | Notes                                                                                           |
-| ------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `monorepo/`                           | `.`                                  | Root `package.json`, `test/`, `stats/general/config.json`, and `packages/` with each package's manifest, tsconfig and starter source |
-| `common/.gitignore` and the dotfiles  | `.`                                  | As in ts-node-backend; grow `.gitignore` as below                                               |
-| `common/CLAUDE.md`                    | `CLAUDE.md`                          | Replace its Commands section and add Layout, see the CLAUDE.md note                             |
-| `ts/tsconfig.json`                    | `tsconfig.json`                      | The base every package extends; set `"include": ["eslint.config.ts", "test"]`                   |
-| `ts/eslint.config.ts`                 | `eslint.config.ts`                   | Change the ignore `'dist/'` to `'packages/*/dist/'`                                             |
-| `ts/tsconfig.build.json`              | `packages/server/tsconfig.build.json`| As is                                                                                           |
-| `husky/pre-commit`, `pre-push`        | `.husky/`                            | Only if hooks chosen; after `npx husky init`                                                    |
-| `vscode/settings.json`, `extensions.json` | `.vscode/`                       | Fresh `workbench.colorCustomizations` hues, drop `markdown.styles`                              |
+| Template                                  | Destination                           | Notes                                                                                                                                |
+| ----------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `monorepo/`                               | `.`                                   | Root `package.json`, `test/`, `stats/general/config.json`, and `packages/` with each package's manifest, tsconfig and starter source |
+| `common/.gitignore` and the dotfiles      | `.`                                   | As in ts-node-backend; grow `.gitignore` as below                                                                                    |
+| `common/CLAUDE.md`                        | `CLAUDE.md`                           | Replace its Commands section and add Layout, see the CLAUDE.md note                                                                  |
+| `ts/tsconfig.json`                        | `tsconfig.json`                       | The base every package extends; set `"include": ["eslint.config.ts", "test"]`                                                        |
+| `ts/eslint.config.ts`                     | `eslint.config.ts`                    | Change the ignore `'dist/'` to `'packages/*/dist/'`                                                                                  |
+| `ts/tsconfig.build.json`                  | `packages/server/tsconfig.build.json` | As is                                                                                                                                |
+| `husky/pre-commit`, `pre-push`            | `.husky/`                             | Only if hooks chosen; after `npx husky init`                                                                                         |
+| `vscode/settings.json`, `extensions.json` | `.vscode/`                            | Fresh `workbench.colorCustomizations` hues, drop `markdown.styles`                                                                   |
 
 Not copied: `ts/package.json` (the root manifest is `monorepo/package.json`), `ts/nodemon.json` (the server's own is in `monorepo/`), `common/stats/general/config.json` (the monorepo one lists each package's `src`).
 
@@ -58,7 +58,7 @@ npm install --save-dev vite --workspace @<name>/client
 
 Restore the sorted key order in each `package.json` afterwards (npm appends `dependencies` and `devDependencies` at the end).
 
-npm 12 lists esbuild's `postinstall` as blocked (Vite pulls it in). Vite 8 builds with Rolldown and the scaffold builds without it: leave it and name it in the close-out, for the user to approve or deny with `npm install-scripts`.
+None of these packages has an install script for npm 12 to block: Vite 8 builds with Rolldown and doesn't bring esbuild (checked 2026-12-02, `npm install-scripts ls`). If one appears after a later install, name it in the close-out for the user to approve or deny.
 
 Write `packages/server/.env` with `PORT=3000`.
 
@@ -80,4 +80,4 @@ Add the project name once it is flagged (it appears in every manifest). Check wi
 2. The engines test fails when one workspace's range is changed (`">=24"`), and passes again once it is restored.
 3. Smoke, the server in dev: `npm run dev:server` in the background, `GET /health` answers `200 {"status":"ok"}`, stop it (with its child process, and check the port is free).
 4. `npm run build`: `packages/server/dist/index.js` imports `./app.js` and holds no test files, `packages/client/dist/index.html` exists; `npm start --workspace @<name>/server` answers like the dev run.
-5. `npm run stats:general` writes a snapshot measuring all three packages' `src`; `npm run stats:general:check` exits 0. The pre-commit hook may add a second snapshot to the first commit (seen on avilogic, 2026-12-02, though the ts-node-backend notes say it skips); both are fine to commit.
+5. `npm run stats:general` writes a snapshot measuring all three packages' `src`; `npm run stats:general:check` exits 0. With hooks, the first commit then holds a second snapshot, the hook's own (see ts-node-backend's Stats note).
