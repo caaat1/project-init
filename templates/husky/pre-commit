@@ -1,6 +1,4 @@
 #!/usr/bin/env sh
 echo "Running pre-commit checks..."
 npx lint-staged
-
-# Takes a snapshot into this very commit; code-growth never blocks one.
 npx --no-install code-growth pre-commit || true
