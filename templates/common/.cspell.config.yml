@@ -7,5 +7,4 @@ import: []
 version: '0.2'
 words:
   - dbaeumer
-  - nodenext
   - tsbuildinfo
