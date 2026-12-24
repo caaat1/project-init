@@ -12,7 +12,7 @@ Copy from `templates/`, filling `{{PROJECT_NAME}}`, `{{DESCRIPTION}}` and `{{DAT
 | `common/.gitattributes`            | `.gitattributes`                | |
 | `common/.editorconfig`             | `.editorconfig`                 | |
 | `common/.npmrc`                    | `.npmrc`                        | `allow-git=root`: taut and code-growth install from git tags |
-| `vsc-ext/.cspell.config.yml`       | `.cspell.config.yml`            | Profile-specific, not `common/`'s — see cspell note below |
+| `common/cspell.config.json`        | `cspell.config.json`            | Every list empty — see cspell note below |
 | `common/CLAUDE.md`                 | `CLAUDE.md`                     | Fill placeholders; **replace the Commands section** — it's backend-specific (nodemon/tsx) |
 | `common/stats/general/config.json` | `stats/general/config.json`     | Always; fill `{{PROJECT_NAME}}` — see Stats note below |
 | `vsc-ext/tsconfig.json`            | `tsconfig.json`                 | Type-checker only, never emits; esbuild bundles |
@@ -40,7 +40,7 @@ Dev Host config note (learned the hard way, 2026-07-16): if the project folder i
 
 The decision instead: **this profile's F5 workflow never depends on the Dev Host reading live workspace configuration at all.** Any feature whose logic needs to read/write settings-shaped data gets built and tested first against a bundled sample file (`context.extensionUri`-relative, e.g. `media/*.sample.json`, listed in `files`) — file I/O has no dependency on ambient window/workspace state and Just Works under F5, confirmed repeatedly. Only once that logic is solid does it get pointed at the real target (e.g. actual `workbench.colorCustomizations` via `vscode.workspace.getConfiguration`) — and that swap gets verified by running the extension for real (installed/linked, not through the Dev Host), specifically because the Dev Host is the one execution context already shown to be unreliable for this.
 
-Cspell note: this profile has its **own** `.cspell.config.yml`: `dbaeumer` (`.vscode/extensions.json`'s ESLint extension ID, added 2026-12-22), `esbuild` (`package.json`'s scripts) and `katex` (`package.json`'s `overrides`, which pin it with `minimatch` to clear npm audit's findings; added 2026-12-22), the only template words a dictionary lacks (2026-11-29; `depcheckrc`, `eslintcache` and `unwired` went with the old eslint tree and `.vscodeignore`, and `nodenext` on 2026-12-22: cSpell splits `tsconfig.json`'s `NodeNext` into two known words). As with the backend profile: grow `words` further only once something's actually flagged.
+Cspell note: the same `common/cspell.config.json` as the backend profile, whose own Cspell note holds the rationale and the two words a fresh scaffold shows. This profile had its own copy only for its `words`, and it went when those were emptied (2026-12-24).
 
 ## Deliberate divergences from `ts-node-backend`
 
