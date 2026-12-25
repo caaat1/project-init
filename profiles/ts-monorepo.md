@@ -1,6 +1,6 @@
 # Profile: ts-monorepo
 
-A strict-TypeScript full-stack project as npm workspaces: `packages/shared` (types, schemas and pure logic both sides use), `packages/server` (Fastify) and `packages/client` (vanilla TypeScript built with Vite). The house tooling sits once at the root: taut lint, the base `tsconfig.json`, husky, cSpell, code-growth stats, VS Code settings. Harvested from avilogic's scaffold, 2026-12-02.
+A strict-TypeScript full-stack project as npm workspaces: `packages/shared` (types, schemas and pure logic both sides use), `packages/server` (Fastify) and `packages/client` (vanilla TypeScript built with Vite). The house tooling sits once at the root: taut lint, the base `tsconfig.json`, husky, cSpell, codebase-growth stats, VS Code settings. Harvested from avilogic's scaffold, 2026-12-02.
 
 Everything the `ts-node-backend` profile says about taut, testing, cSpell, `.gitignore` growth, stats and bumping taut holds here too; read that profile's notes for the reasons. This file names only what differs.
 
@@ -45,7 +45,7 @@ Not copied: `ts/package.json` (the root manifest is `monorepo/package.json`), `t
 
 ## Install
 
-Root, dev: taut at its newest tag and `eslint`, `typescript` exactly at taut's peers, as in ts-node-backend; `@types/node@^24` (the oldest major `engines` allows); `rimraf`, `husky`, `lint-staged` (if hooks); `@caaat1/code-growth` pinned to its newest version.
+Root, dev: taut at its newest tag and `eslint`, `typescript` exactly at taut's peers, as in ts-node-backend; `@types/node@^24` (the oldest major `engines` allows); `rimraf`, `husky`, `lint-staged` (if hooks); `codebase-growth` pinned to its newest version.
 
 Then per workspace:
 

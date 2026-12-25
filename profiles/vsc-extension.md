@@ -50,7 +50,7 @@ Cspell note: the same `common/cspell.config.json` as the backend profile, whose 
 - **No `test` script by default** (see Conditional trims), so `validate` is type-check, lint, `taut-check` and the stats check.
 - **New file categories with no backend-profile equivalent:** `.vscode/launch.json` + `.vscode/tasks.json` (F5 debug/watch wiring).
 
-Stats note: always wired, not conditional, the same as the `ts-node-backend` profile, whose own Stats note holds the rationale: the `@caaat1/code-growth` package as a pinned dev dependency, `common/stats/general/config.json` copied with `{{PROJECT_NAME}}` filled, the hook's one line in `husky/pre-commit`, and the `stats:general` scripts in `package.json`. The VSIX never ships `stats/`, since `files` lists only the bundle.
+Stats note: always wired, not conditional, the same as the `ts-node-backend` profile, whose own Stats note holds the rationale: the `codebase-growth` package as a pinned dev dependency, `common/stats/general/config.json` copied with `{{PROJECT_NAME}}` filled, the hook's one line in `husky/pre-commit`, and the `stats:general` scripts in `package.json`. The VSIX never ships `stats/`, since `files` lists only the bundle.
 
 ## Source tree
 
@@ -77,10 +77,10 @@ stats/
 
 ## Dependency sets
 
-Names only — install current versions, the pinned ones aside. Pinned exactly as in `ts-node-backend` (read its Dependency sets): `@fibber/eslint-config-taut` at its newest tag, `eslint` and `typescript` at taut's peers, `@types/node` at the oldest Node major `engines.node` allows, `@caaat1/code-growth` at its exact newest version. taut carries every ESLint plugin, Prettier and the parser.
+Names only — install current versions, the pinned ones aside. Pinned exactly as in `ts-node-backend` (read its Dependency sets): `@fibber/eslint-config-taut` at its newest tag, `eslint` and `typescript` at taut's peers, `@types/node` at the oldest Node major `engines.node` allows, `codebase-growth` at its exact newest version. taut carries every ESLint plugin, Prettier and the parser.
 
 **Always (dev):** `typescript` `eslint` `@fibber/eslint-config-taut` `@types/node` `@types/vscode` `esbuild` `rimraf`
-**Stats (dev, always):** `@caaat1/code-growth`, pinned — see Stats note
+**Stats (dev, always):** `codebase-growth`, pinned — see Stats note
 **Packaging (dev, always):** `@vscode/vsce`
 **Hooks (dev, if husky):** `husky` `lint-staged`
 **Testing (dev, only once test framework is actually wired — see Conditional trims):** nothing extra for the unit layer (Node's own `node:test` + `node:assert/strict`). Once a webview exists: `@playwright/test`.
