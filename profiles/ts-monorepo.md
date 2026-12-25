@@ -45,7 +45,7 @@ Not copied: `ts/package.json` (the root manifest is `monorepo/package.json`), `t
 
 ## Install
 
-Root, dev: taut at its newest tag and `eslint`, `typescript` exactly at taut's peers, as in ts-node-backend; `@types/node@^24` (the oldest major `engines` allows); `rimraf`, `husky`, `lint-staged` (if hooks); `code-growth` pinned to its newest tag.
+Root, dev: taut at its newest tag and `eslint`, `typescript` exactly at taut's peers, as in ts-node-backend; `@types/node@^24` (the oldest major `engines` allows); `rimraf`, `husky`, `lint-staged` (if hooks); `@caaat1/code-growth` pinned to its newest version.
 
 Then per workspace:
 

@@ -1,5 +1,5 @@
 {
-  "$schema": "../../node_modules/code-growth/schema/config.json",
+  "$schema": "../../node_modules/@caaat1/code-growth/schema/config.json",
   "include": ["src"],
   "project": "{{PROJECT_NAME}}"
 }
